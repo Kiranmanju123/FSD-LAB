@@ -1,2 +1,92 @@
-# FSD-LAB
-LAB PROGRAMS
+# FSD Lab – 6 Programs
+
+All 6 programs are built in **exactly the same way**. Once a student understands Program 1,
+every other program looks familiar: same folders, same backend pattern, same page layout, same colours.
+
+| # | Program | Folder | Database → collection | Open in browser |
+|---|---------|--------|-----------------------|-----------------|
+| 1 | Online Grocery Store Inventory Management | `pgm-1-online-grocery-store-inventory` | `grocery` → `products` | http://localhost:5001 |
+| 2 | Student Admission Portal | `pgm-2-student-admission-portal` | `admission` → `admissions` | http://localhost:5002 |
+| 3 | Employee Performance Evaluation System | `pgm-3-employee-performance-evaluation` | `company` → `employees` | http://localhost:5003 |
+| 4 | Smart Photo Gallery Website | `pgm-4-smart-photo-gallery` | `gallery` → `photos` | http://localhost:5004 |
+| 5 | Hospital Issue Tracking Dashboard | `pgm-5-hospital-issue-tracking-dashboard` | `hospital` → `issues` | http://localhost:5005 |
+| 6 | Digital Bank Account Counter | `pgm-6-digital-bank-account-counter` | `bank` → `accounts` | http://localhost:5006 |
+
+Program **N** always runs on port **500N**, so all 6 can even run at the same time.
+
+---
+
+## How to run any program
+
+MongoDB must be running. Then, in a terminal (example for Program 1):
+
+```bash
+cd pgm-1-online-grocery-store-inventory/backend
+npm install --registry=https://registry.npmjs.org/
+npm start
+```
+Open **http://localhost:5001**. To stop: `Ctrl + C`. (`npm install` is needed only the first time.)
+
+---
+
+## What is the same in every program
+
+**1. Folder structure**
+```
+pgm-N-.../
+├── backend/
+│   ├── db/
+│   │   ├── schema.js      -> MongoDB connection + ONE schema/model
+│   │   └── README.md
+│   ├── server.js          -> the same in all 6 programs (only the PORT changes)
+│   ├── api.js             -> CRUD APIs first, then the task APIs
+│   ├── package.json       -> express, mongoose, cors
+│   └── README.md
+├── frontend/
+│   ├── index.html         -> the page
+│   └── script.js          -> fetch() calls
+├── .gitignore
+├── RECORD.md              -> the lab record (8 parts, about 5–6 pages)
+└── README.md              -> how to run + what to try in class
+```
+(Program 4 also has `frontend/images` for its photos.)
+
+**2. Backend**
+- One collection per program, with `{ timestamps: true }`.
+- `api.js` starts with a comment that lists all the APIs.
+- First the 4 **CRUD** APIs: `POST`, `GET`, `PUT /:id`, `DELETE /:id`. Then the **task** APIs.
+- Every API has the same shape: `try { ... res.json(...) } catch (error) { res.status(500)... }`.
+- No helper files and no extra checks. The rules are in the schema (`required`, `enum`, `default`).
+  Task logic uses only simple `for` loops and `if / else`.
+
+**3. Frontend (the page)**
+- The same CSS in all 6 pages (the first part of the `<style>` is identical).
+- The same order on every page:
+  1. **Form** – Create / Update (one button: Save ↔ Update, plus Cancel)
+  2. **Table** – Read / Delete (Edit and Delete buttons on every row)
+  3. **One card for each task**, in task order
+- A small **yellow label** on each card says which task it is for (`Task 3`, `CRUD: Read / Delete` …).
+- `script.js` has the same parts everywhere: `API_URL`, `showMessage()`, `readForm()`, `clearForm()`,
+  `refreshPage()`, then the CRUD functions, then one function for each task.
+  Every `fetch` does the same 3 steps: call → read JSON → red error or green result.
+
+**4. Documents (in every program)**
+
+| File | For |
+|------|-----|
+| `README.md` | tasks, APIs, how to run, what to try in class, common errors, viva questions |
+| `backend/README.md` | every API explained |
+| `backend/db/README.md` | the schema explained line by line |
+| `RECORD.md` | what students write in the record book (about 5–6 pages) |
+
+---
+
+## Notes for the teacher
+
+- **Program 5, Task 1 "Create React components":** to keep all 6 programs in plain HTML, CSS and
+  JavaScript, the components are plain JavaScript functions that return a piece of the page
+  (`StatusBadge`, `IssueRow`, `IssueItem`) – the same idea as a React component.
+- **Records:** `server.js` is written in full only in Program 1's record. The other records say
+  "same as Program 1, only the PORT changes", to save a page.
+- All collections start **empty**. Each program's README has the exact data to type in class and the
+  results to expect.

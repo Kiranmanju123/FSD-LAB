@@ -1,7 +1,7 @@
 {
   "name": "student-admission-portal",
   "version": "1.0.0",
-  "description": "FSD Lab - Student Admission Portal (string length, department code, replace, palindrome check)",
+  "description": "FSD Lab Program 2 - Student Admission Portal",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -10,6 +10,6 @@
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^4.22.3",
-    "mongoose": "^8.24.5"
+    "mongoose": "^8.24.12"
   }
 }

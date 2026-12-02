@@ -5,28 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Admission Portal</title>
 
-  <!-- Simple CSS. Kept small on purpose so the page is easy to read. -->
+  <!-- Simple CSS. The first part is the SAME in all 6 programs. -->
   <style>
+    /* ================================================================
+       This part is the SAME in all 6 programs
+       ================================================================ */
     body {
       font-family: Arial, sans-serif;
-      background: #f0f3f8;
+      background: #eef6f5;
       margin: 0;
       padding: 20px;
       color: #222;
     }
     .container {
-      max-width: 950px;
+      max-width: 1000px;
       margin: 0 auto;
     }
     h1 {
-      background: #1a3d7c;
+      background: #00695c;
       color: white;
       padding: 15px;
       border-radius: 8px;
       text-align: center;
       margin-top: 0;
     }
-    /* White boxes for the forms and the table */
+    /* White box for each part of the page */
     .card {
       background: white;
       padding: 15px 20px;
@@ -36,8 +39,20 @@
     }
     .card h2 {
       margin-top: 0;
-      color: #1a3d7c;
+      color: #00695c;
       font-size: 20px;
+    }
+    /* Small yellow label that tells which lab task this part of the page is for */
+    .task-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #222;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
     /* Each form row: label on the left, input on the right */
     .form-row {
@@ -45,28 +60,42 @@
     }
     .form-row label {
       display: inline-block;
-      width: 160px;
+      width: 130px;
       font-weight: bold;
+      vertical-align: top;
     }
-    input {
+    input, select, textarea {
       padding: 8px;
       font-size: 15px;
       border: 1px solid #aaa;
       border-radius: 4px;
-      width: 300px;
+      width: 350px;
       max-width: 100%;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      height: 70px;
     }
     button {
       padding: 8px 14px;
       font-size: 15px;
       border: none;
       border-radius: 4px;
-      background: #1a3d7c;
+      background: #00695c;
       color: white;
       cursor: pointer;
     }
     button:hover {
-      background: #0f2756;
+      background: #004d40;
+    }
+    button.grey {
+      background: #757575;
+    }
+    button.edit {
+      background: #ef6c00;
+      padding: 5px 10px;
+      font-size: 14px;
     }
     button.delete {
       background: #c62828;
@@ -81,9 +110,10 @@
       border: 1px solid #ccc;
       padding: 8px;
       text-align: left;
+      vertical-align: top;
     }
     th {
-      background: #e3eaf6;
+      background: #e0f2f1;
     }
     /* Message boxes: green = success, red = error */
     .message {
@@ -101,28 +131,33 @@
       color: #b71c1c;
       border: 1px solid #ef9a9a;
     }
-    .valid {
-      color: #1b5e20;
-      font-weight: bold;
-    }
-    .invalid {
-      color: #b71c1c;
-      font-weight: bold;
-    }
     .hint {
       color: #555;
       font-size: 14px;
+    }
+    /* ================================================================
+       Only for this program
+       ================================================================ */
+    .valid {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+    .invalid {
+      color: #c62828;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
   <div class="container">
 
-    <h1>🎓 University Online Admission Portal</h1>
+    <h1>🎓 University – Student Admission Portal</h1>
 
-    <!-- ============ Task 1: Read admission details ============ -->
+    <!-- ============ CRUD: the form (Create + Update) ============ -->
     <div class="card">
-      <h2>New Admission</h2>
+      <!-- The title changes to "Edit Admission" when we click Edit -->
+      <h2><span id="formTitle">New Admission</span> <span class="task-tag">CRUD: Create / Update</span> <span class="task-tag">Task 1</span></h2>
+      <p class="hint">Task 1: the admission details are read from these boxes.</p>
 
       <div class="form-row">
         <label for="studentName">Student Name</label>
@@ -130,27 +165,84 @@
       </div>
       <div class="form-row">
         <label for="registrationNumber">Registration No.</label>
-        <input type="text" id="registrationNumber" placeholder="e.g. 12321 (palindrome = valid)">
-      </div>
-      <div class="form-row">
-        <label for="email">Email</label>
-        <input type="text" id="email" placeholder="e.g. ravi@gmail.com">
+        <input type="text" id="registrationNumber" placeholder="e.g. 12321">
       </div>
       <div class="form-row">
         <label for="department">Department</label>
         <input type="text" id="department" placeholder="e.g. Computer Science and Engineering">
       </div>
 
-      <button onclick="registerStudent()">Register</button>
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="saveButton" onclick="saveAdmission()">Save Admission</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="cancelButton" class="grey" onclick="cancelEdit()" style="display: none;">Cancel</button>
 
-      <!-- Shows the result: name length, department code, palindrome check -->
       <div id="formMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Admissions (<span id="admissionCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span></h2>
+      <p class="hint"><b>Edit</b> = change an admission. <b>Delete</b> = remove an admission.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Registration No.</th>
+            <th>Department</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadAdmissions function) -->
+        <tbody id="admissionRows"></tbody>
+      </table>
+
+      <div id="listMessage"></div>
+    </div>
+
+    <!-- ============ Task 2: Calculate string length ============ -->
+    <div class="card">
+      <h2>Name Length <span class="task-tag">Task 2</span></h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Length (spaces are counted)</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadNameLength function) -->
+        <tbody id="lengthRows"></tbody>
+      </table>
+
+      <div id="lengthMessage"></div>
+    </div>
+
+    <!-- ============ Task 3: Extract department code ============ -->
+    <div class="card">
+      <h2>Department Code <span class="task-tag">Task 3</span></h2>
+      <p class="hint">The code is the first letter of each word. The small words "and" and "of" are skipped.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Code</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadDepartmentCode function) -->
+        <tbody id="codeRows"></tbody>
+      </table>
+
+      <div id="codeMessage"></div>
     </div>
 
     <!-- ============ Task 4: Replace department names ============ -->
     <div class="card">
-      <h2>Replace Department Name</h2>
-      <p class="hint">Changes the text in the department name of <b>all</b> records. Example: <b>Engg</b> → <b>Engineering</b></p>
+      <h2>Replace Department Name <span class="task-tag">Task 4</span></h2>
+      <p class="hint">Changes the text in the department name of <b>all</b> admissions. Example: <b>Engg</b> → <b>Engineering</b></p>
 
       <div class="form-row">
         <label for="oldName">Old Text</label>
@@ -160,36 +252,29 @@
         <label for="newName">New Text</label>
         <input type="text" id="newName" placeholder="e.g. Engineering">
       </div>
-
       <button onclick="replaceDepartment()">Replace</button>
 
       <div id="replaceMessage"></div>
     </div>
 
-    <!-- ============ All admission records ============ -->
+    <!-- ============ Task 5: Palindrome check ============ -->
     <div class="card">
-      <h2>All Admissions (<span id="admissionCount">0</span>)</h2>
+      <h2>Registration Number Check (Palindrome) <span class="task-tag">Task 5</span></h2>
+      <p class="hint">A registration number is <b>Valid</b> if it reads the same from both sides (12321).</p>
 
       <table>
         <thead>
           <tr>
-            <th>#</th>
-            <th>Reg. No.</th>
-            <th>Reg. No. Valid?<br>(Palindrome)</th>
-            <th>Student Name</th>
-            <th>Name Length</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Dept. Code</th>
-            <th>Registered On</th>
-            <th>Action</th>
+            <th>Registration No.</th>
+            <th>Reversed</th>
+            <th>Result</th>
           </tr>
         </thead>
-        <!-- The rows are added by script.js (loadAdmissions function) -->
-        <tbody id="admissionRows"></tbody>
+        <!-- The rows are added by script.js (loadPalindrome function) -->
+        <tbody id="palindromeRows"></tbody>
       </table>
 
-      <div id="listMessage"></div>
+      <div id="palindromeMessage"></div>
     </div>
 
   </div>

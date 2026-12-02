@@ -1,51 +1,28 @@
 /*
   APIs used in this program
 
-  Task 1 - Read admission details from the user
-  Task 2 - Calculate string length
-  Task 3 - Extract department code
-  Task 5 - Validate registration numbers using palindrome checking
-    POST   /api/admissions                      -> register a student
-                                                   (reads the details, name length,
-                                                    department code, palindrome check)
+  CRUD
+    POST   /api/admissions                -> add an admission       (Task 1: read admission details)
+    GET    /api/admissions                -> get all admissions
+    PUT    /api/admissions/:id            -> update an admission
+    DELETE /api/admissions/:id            -> delete an admission
 
-  Task 4 - Replace department names
-    PUT    /api/admissions/replace-department   -> replace old text with new text
-                                                   in all department names
-
-  Show and remove records
-    GET    /api/admissions                      -> list all admission records
-    DELETE /api/admissions/:id                  -> delete one admission record
+  Tasks
+    GET    /api/name-length               -> Task 2: length of each student name
+    GET    /api/department-code           -> Task 3: department code (first letter of each word)
+    PUT    /api/replace-department        -> Task 4: replace old text with new text in department names
+    GET    /api/palindrome                -> Task 5: registration number valid if it is a palindrome
 */
 
 const express = require("express");
 const { Admission } = require("./db/schema");
-const { readAdmission, validateAdmission, extractDepartmentCode, isPalindrome } = require("./helper");
 
 const router = express.Router();
 
 router.post("/api/admissions", async function (req, res) {
   try {
-    const admission = readAdmission(req.body);
-    const error = validateAdmission(admission);
-    if (error) {
-      return res.status(400).json({ message: error });
-    }
-
-    const oldRecord = await Admission.findOne({ registrationNumber: admission.registrationNumber });
-    if (oldRecord) {
-      return res.status(400).json({ message: "This registration number is already registered" });
-    }
-
-    admission.nameLength = admission.studentName.length;
-    admission.departmentCode = extractDepartmentCode(admission.department);
-    admission.isPalindrome = isPalindrome(admission.registrationNumber);
-
-    const savedAdmission = await Admission.create(admission);
-    res.status(201).json({
-      message: `Admission saved for "${savedAdmission.studentName}"`,
-      admission: savedAdmission
-    });
+    const admission = await Admission.create(req.body);
+    res.status(201).json({ message: `Admission of "${admission.studentName}" added`, admission: admission });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -53,40 +30,17 @@ router.post("/api/admissions", async function (req, res) {
 
 router.get("/api/admissions", async function (req, res) {
   try {
-    const admissions = await Admission.find().sort({ createdAt: -1 });
+    const admissions = await Admission.find();
     res.json(admissions);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-router.put("/api/admissions/replace-department", async function (req, res) {
+router.put("/api/admissions/:id", async function (req, res) {
   try {
-    const oldName = req.body.oldName;
-    const newName = req.body.newName;
-    if (!oldName || !newName) {
-      return res.status(400).json({ message: "Old name and new name are required" });
-    }
-    if (!/^[A-Za-z ]+$/.test(newName)) {
-      return res.status(400).json({ message: "New name can have only letters and spaces" });
-    }
-
-    const admissions = await Admission.find();
-    let changedCount = 0;
-
-    for (const admission of admissions) {
-      if (admission.department.includes(oldName)) {
-        admission.department = admission.department.replace(oldName, newName);
-        admission.departmentCode = extractDepartmentCode(admission.department);
-        await admission.save();
-        changedCount++;
-      }
-    }
-
-    if (changedCount === 0) {
-      return res.status(404).json({ message: `No department name has "${oldName}" in it` });
-    }
-    res.json({ message: `"${oldName}" replaced with "${newName}" in ${changedCount} record(s)` });
+    const admission = await Admission.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    res.json({ message: "Admission updated", admission: admission });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -94,11 +48,92 @@ router.put("/api/admissions/replace-department", async function (req, res) {
 
 router.delete("/api/admissions/:id", async function (req, res) {
   try {
-    const deletedAdmission = await Admission.findByIdAndDelete(req.params.id);
-    if (!deletedAdmission) {
-      return res.status(404).json({ message: "Admission not found" });
+    await Admission.findByIdAndDelete(req.params.id);
+    res.json({ message: "Admission deleted" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+router.get("/api/name-length", async function (req, res) {
+  try {
+    const admissions = await Admission.find();
+
+    const result = [];
+    for (const admission of admissions) {
+      result.push({ studentName: admission.studentName, length: admission.studentName.length });
     }
-    res.json({ message: `Admission of "${deletedAdmission.studentName}" deleted` });
+
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+router.get("/api/department-code", async function (req, res) {
+  try {
+    const admissions = await Admission.find();
+
+    const result = [];
+    for (const admission of admissions) {
+      const words = admission.department.split(" ");
+      let code = "";
+      for (const word of words) {
+        if (word !== "" && word !== "and" && word !== "of") {
+          code = code + word[0].toUpperCase();
+        }
+      }
+      result.push({ department: admission.department, code: code });
+    }
+
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+router.put("/api/replace-department", async function (req, res) {
+  try {
+    const oldName = req.body.oldName;
+    const newName = req.body.newName;
+
+    if (oldName === "" || newName === "") {
+      res.status(400).json({ message: "Type both the old name and the new name" });
+    } else {
+      const admissions = await Admission.find();
+      let count = 0;
+      for (const admission of admissions) {
+        if (admission.department.includes(oldName)) {
+          admission.department = admission.department.replace(oldName, newName);
+          await admission.save();
+          count = count + 1;
+        }
+      }
+      res.json({ message: `"${oldName}" replaced with "${newName}" in ${count} record(s)` });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+router.get("/api/palindrome", async function (req, res) {
+  try {
+    const admissions = await Admission.find();
+
+    const result = [];
+    for (const admission of admissions) {
+      const regNo = admission.registrationNumber;
+      const reversed = regNo.split("").reverse().join("");
+      let status = "";
+      if (regNo === reversed) {
+        status = "Valid";
+      } else {
+        status = "Invalid";
+      }
+      result.push({ registrationNumber: regNo, reversed: reversed, status: status });
+    }
+
+    res.json(result);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

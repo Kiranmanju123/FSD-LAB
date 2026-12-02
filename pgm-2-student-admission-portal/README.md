@@ -2,20 +2,22 @@
 ## Student Admission Portal
 
 **Scenario:** A university is developing an online admission portal to automate student registration.
-The system should validate applicant information, process registration numbers, and extract
-department details from admission records.
+The system should validate applicant information, process registration numbers, and extract department
+details from admission records.
 
-| # | Task | Where | String function |
-|---|------|-------|-----------------|
-| 1 | Read admission details from the user | form → `POST /api/admissions` → `readAdmission()` | `trim()`, `toUpperCase()` |
-| 2 | Calculate string length | `studentName.length` | `length` |
-| 3 | Extract department code | `extractDepartmentCode()` → `Computer Science and Engineering` → `CSE` | `split()`, `charAt()` |
-| 4 | Replace department names | `PUT /api/admissions/replace-department` → `Engg` → `Engineering` | `includes()`, `replace()` |
-| 5 | Validate registration numbers using palindrome checking | `isPalindrome()` → `12321` is **Valid** | `split()`, `reverse()`, `join()` |
+First we build simple **CRUD** (Create, Read, Update, Delete) for **admissions**. Then we add the **tasks**.
+
+| # | Task | API | On the page |
+|---|------|-----|-------------|
+| 1 | Read admission details from the user | `POST /api/admissions` | the **New Admission** form |
+| 2 | Calculate string length | `GET /api/name-length` | **Name Length** card |
+| 3 | Extract department code | `GET /api/department-code` | **Department Code** card |
+| 4 | Replace department names | `PUT /api/replace-department` | **Replace Department Name** card |
+| 5 | Validate registration numbers using palindrome checking | `GET /api/palindrome` | **Registration Number Check** card |
 
 ---
 
-## 1. Folder structure
+## 1. Folder structure (the same in all 6 programs)
 
 ```
 pgm-2-student-admission-portal/
@@ -23,31 +25,24 @@ pgm-2-student-admission-portal/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Admission schema/model
 │   │   └── README.md      -> explains the database code
-│   ├── server.js          -> server setup + start (no APIs here)
-│   ├── api.js             -> all 4 APIs (list of APIs at the top)
-│   ├── helper.js          -> helper functions (read, validate, department code, palindrome)
+│   ├── server.js          -> server setup + start (same in all 6 programs, only PORT changes)
+│   ├── api.js             -> all the APIs: CRUD first, then the tasks
 │   ├── package.json       -> backend packages (express, mongoose, cors) + npm start
 │   ├── package-lock.json
-│   ├── node_modules/      -> created by "npm install" (not uploaded to GitHub)
+│   ├── node_modules/      -> created by "npm install"
 │   └── README.md          -> explains every API
 ├── frontend/
-│   ├── index.html         -> the page: 2 forms + a table
+│   ├── index.html         -> the page (form, table, one card for each task)
 │   └── script.js          -> calls the APIs using fetch()
 ├── .gitignore             -> tells Git not to upload node_modules
 ├── RECORD.md              -> what to write in the lab record
 └── README.md              -> this file
 ```
 
-**Why is `package.json` inside `backend`?** The backend and the frontend each keep their **own** packages.
-The backend packages (express, mongoose, cors) live in `backend/node_modules`. If we later build the
-frontend with React, it gets its own `package.json` and `node_modules` inside `frontend`.
-The `db` folder is inside `backend` because only the backend talks to MongoDB, and `schema.js` needs
-`mongoose` from `backend/node_modules`.
-
 | Want to understand... | Read |
 |-----------------------|------|
 | the database (schema, fields, sample document) | [backend/db/README.md](backend/db/README.md) |
-| the APIs and helper functions | [backend/README.md](backend/README.md) |
+| the APIs | [backend/README.md](backend/README.md) |
 | what to write in the record book | [RECORD.md](RECORD.md) |
 
 ## 2. How the parts talk to each other
@@ -56,29 +51,31 @@ The `db` folder is inside `backend` because only the backend talks to MongoDB, a
  Browser                  Backend                     Database
  ──────────               ─────────────────           ──────────────────
  index.html               server.js + api.js          MongoDB
- script.js  ──fetch()──>  Express API  ──Admission──> university.admissions
+ script.js  ──fetch()──>  Express API  ──Admission──> admission.admissions
             <──JSON─────               <────────────  (1 document per student)
 ```
 
 ## 3. APIs
 
-| Method | URL | What it does |
-|--------|-----|--------------|
-| `POST` | `/api/admissions` | register a student (Tasks 1, 2, 3, 5) |
-| `GET` | `/api/admissions` | get all admission records |
-| `PUT` | `/api/admissions/replace-department` | replace a department name (Task 4) |
-| `DELETE` | `/api/admissions/:id` | delete one record |
+| | Method | URL | What it does |
+|-|--------|-----|--------------|
+| **CRUD** | `POST` | `/api/admissions` | add an admission (Task 1) |
+| | `GET` | `/api/admissions` | get all admissions |
+| | `PUT` | `/api/admissions/:id` | update an admission |
+| | `DELETE` | `/api/admissions/:id` | delete an admission |
+| **Tasks** | `GET` | `/api/name-length` | length of each student name (Task 2) |
+| | `GET` | `/api/department-code` | department code of each admission (Task 3) |
+| | `PUT` | `/api/replace-department` | replace text in all department names (Task 4) |
+| | `GET` | `/api/palindrome` | Valid / Invalid registration number (Task 5) |
 
-## 4. Database – one independent collection
+## 4. Database – one collection
 
-Database `university`, collection `admissions`, one document per student:
+Database `admission`, collection `admissions`, one document per student:
 ```js
-{ studentName: "Ravi Kumar", registrationNumber: "12321", email: "ravi@gmail.com",
-  department: "Computer Science and Engineering",
-  nameLength: 10, departmentCode: "CSE", isPalindrome: true,
-  createdAt: ..., updatedAt: ... }
+{ studentName: "Ravi Kumar", registrationNumber: "12321",
+  department: "Computer Science and Engineering", createdAt: ..., updatedAt: ... }
 ```
-The collection starts **empty**. Students add records from the page.
+The collection starts **empty**. Students add admissions from the page.
 
 ---
 
@@ -102,47 +99,59 @@ npm start
 ```
 You should see:
 ```
-Connected to MongoDB -> mongodb://127.0.0.1:27017/university
-Server is running. Open http://localhost:5000 in your browser
+Connected to MongoDB -> mongodb://127.0.0.1:27017/admission
+Server is running. Open http://localhost:5002 in your browser
 ```
 
-**Step 4 – open http://localhost:5000 in the browser.** To stop the server, press `Ctrl + C`.
-
-> Port 5000, so it can run at the same time as Program 1 (port 3000).
+**Step 4 – open http://localhost:5002 in the browser.** To stop the server, press `Ctrl + C`.
 
 ---
 
 ## 6. Try these in class
 
-1. Register `Ravi Kumar`, `12321`, `ravi@gmail.com`, `Computer Science and Engineering`
-   → name length **10**, code **CSE**, registration **Valid**.
-2. Register `Meena Gowda`, `12345`, `meena@gmail.com`, `Mechanical Engg`
-   → name length **11**, code **ME**, registration **Invalid** (not a palindrome).
-3. Register again with `12321` → *This registration number is already registered*.
-4. Replace `Engg` with `Engineering` → Meena's department becomes `Mechanical Engineering`, `updatedAt` changes.
-5. Click **Delete** on a record → it is removed.
+**First the CRUD**
 
-See the data in MongoDB: `mongosh` → `use university` → `db.admissions.find()`
+1. **Create** (Task 1) – add these 3 admissions:
+
+   | Student Name | Registration No. | Department |
+   |--------------|------------------|------------|
+   | Ravi Kumar | 12321 | Computer Science and Engineering |
+   | Meena Gowda | 12345 | Mechanical Engg |
+   | Arjun Rao | 45653 | Department of Civil Engg |
+
+2. Click **Save Admission** with an empty form → red error from the schema (`Path studentName is required` ...).
+3. **Read** – the table shows the 3 admissions.
+4. **Update** – Arjun's registration number was typed wrong. **Edit** Arjun Rao → `45654` → **Update Admission**.
+5. **Delete** – click **Delete** on an admission → **OK** → it is removed. (Add it back for the next steps.)
+
+**Then the tasks** (Tasks 2, 3, 5 update by themselves after every change)
+
+6. **Task 2** – lengths: Ravi Kumar **10**, Meena Gowda **11**, Arjun Rao **9** (the space is counted).
+7. **Task 3** – codes: **CSE**, **ME**, **DCE** ("and" and "of" are skipped).
+8. **Task 4** – Old `Engg`, New `Engineering` → *"Engg" replaced with "Engineering" in 2 record(s)*.
+   Empty boxes → red *Type both the old name and the new name*.
+9. **Task 5** – 12321 **Valid**, 12345 **Invalid** (reversed 54321), 45654 **Valid**.
+
+See the data in MongoDB: `mongosh` → `use admission` → `db.admissions.find()`
 
 ## 7. Common errors
 
 | What you see | Why | Fix |
 |--------------|-----|-----|
 | `Could not connect to MongoDB ... ECONNREFUSED` | MongoDB is not running | Start MongoDB, then `npm start` again |
-| `EADDRINUSE: address already in use :::5000` | server already running in another terminal | close it (`Ctrl + C`) |
+| `EADDRINUSE: address already in use :::5002` | server already running in another terminal | close it (`Ctrl + C`) |
 | Page shows *Cannot connect to the server* | backend is not started | `cd backend`, then `npm start` |
 | `Cannot find module 'express'` | packages not installed, or `npm start` run outside `backend` | `cd backend`, then `npm install --registry=https://registry.npmjs.org/` |
 | `npm error ... Could not read package.json` | the terminal is not in the `backend` folder | `cd backend` first |
+| `Admission validation failed: ... is required` | a form box was left empty | fill all the boxes |
 
 ## 8. Viva questions
 
-1. Why is `"Ravi Kumar".length` 10 and not 9?
-2. What do `split("")`, `reverse()` and `join("")` do in `isPalindrome()`?
-3. Why do we change the registration number to CAPITAL letters before the palindrome check?
-4. What does `replace()` return? Does it change the old string?
-5. What is the difference between `includes()` and `replace()`?
-6. How does `extractDepartmentCode()` turn `Computer Science and Engineering` into `CSE`?
-7. What does `{ timestamps: true }` add to every document?
-8. Why is `registrationNumber` a String and not a Number?
-9. What is the difference between `req.body` and `req.params`?
-10. Why must validation be done on the server, not only in the browser?
+1. What does CRUD stand for? Which HTTP method is used for each?
+2. Why is the length of "Ravi Kumar" 10 and not 9?
+3. What does `split(" ")` return for "Computer Science and Engineering"?
+4. How do we get the first letter of a word? (`word[0]`)
+5. What does `replace()` do? What does `includes()` return?
+6. What do `split("")`, `reverse()` and `join("")` do in the palindrome check?
+7. Why is `registrationNumber` a String and not a Number?
+8. What is the difference between `req.params` and `req.body`?

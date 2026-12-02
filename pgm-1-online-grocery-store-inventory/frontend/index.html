@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Grocery Store Inventory</title>
+
+  <!-- Simple CSS. The first part is the SAME in all 6 programs. -->
+  <style>
+    /* ================================================================
+       This part is the SAME in all 6 programs
+       ================================================================ */
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6f5;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      background: #00695c;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 0;
+    }
+    /* White box for each part of the page */
+    .card {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #00695c;
+      font-size: 20px;
+    }
+    /* Small yellow label that tells which lab task this part of the page is for */
+    .task-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #222;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    /* Each form row: label on the left, input on the right */
+    .form-row {
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      display: inline-block;
+      width: 130px;
+      font-weight: bold;
+      vertical-align: top;
+    }
+    input, select, textarea {
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      width: 350px;
+      max-width: 100%;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      height: 70px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 15px;
+      border: none;
+      border-radius: 4px;
+      background: #00695c;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    button.grey {
+      background: #757575;
+    }
+    button.edit {
+      background: #ef6c00;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    button.delete {
+      background: #c62828;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e0f2f1;
+    }
+    /* Message boxes: green = success, red = error */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .success {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+    .error {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+    .hint {
+      color: #555;
+      font-size: 14px;
+    }
+    /* ================================================================
+       Only for this program
+       ================================================================ */
+    .qty-input {
+      width: 90px;
+    }
+    code {
+      background: #f1f3f5;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>🛒 Fresh Mart – Online Grocery Store Inventory</h1>
+
+    <!-- ============ CRUD: the form (Create + Update) ============ -->
+    <div class="card">
+      <!-- The title changes to "Edit Product" when we click Edit -->
+      <h2><span id="formTitle">Add Product</span> <span class="task-tag">CRUD: Create / Update</span></h2>
+
+      <div class="form-row">
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="e.g. Apple">
+      </div>
+      <div class="form-row">
+        <label for="category">Category</label>
+        <input type="text" id="category" placeholder="e.g. Fruits">
+      </div>
+      <div class="form-row">
+        <label for="price">Price (₹)</label>
+        <input type="number" id="price" placeholder="e.g. 120">
+      </div>
+
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="saveButton" onclick="saveProduct()">Save Product</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="cancelButton" class="grey" onclick="cancelEdit()" style="display: none;">Cancel</button>
+
+      <div id="formMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Products (<span id="productCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span></h2>
+      <p class="hint"><b>Edit</b> = change a product. <b>Delete</b> = remove a product.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price (₹)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadProducts function) -->
+        <tbody id="productRows"></tbody>
+      </table>
+
+      <div id="listMessage"></div>
+    </div>
+
+    <!-- ============ Task 1: Display a welcome message ============ -->
+    <div class="card">
+      <h2>Welcome Message <span class="task-tag">Task 1</span></h2>
+
+      <div class="form-row">
+        <label for="customerName">Your Name</label>
+        <input type="text" id="customerName" placeholder="e.g. Ravi Kumar">
+      </div>
+      <button onclick="showWelcome()">Show Welcome</button>
+
+      <div id="welcomeMessage"></div>
+    </div>
+
+    <!-- ============ Task 2: Calculate total purchase amount ============ -->
+    <div class="card">
+      <h2>Calculate Total Purchase Amount <span class="task-tag">Task 2</span></h2>
+      <p class="hint">Type how many of each product you want to buy, then click <b>Calculate Total</b>.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price (₹)</th>
+            <th>Quantity</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadProducts function) -->
+        <tbody id="cartRows"></tbody>
+      </table>
+      <br>
+      <button onclick="calculateTotal()">Calculate Total</button>
+
+      <div id="totalMessage"></div>
+    </div>
+
+    <!-- ============ Task 3 + Task 4: Categories array ============ -->
+    <div class="card">
+      <h2>Product Categories (Array) <span class="task-tag">Task 3</span> <span class="task-tag">Task 4</span></h2>
+      <p class="hint">
+        The categories array is made from the products.
+        Add a product with a new category → the category is <b>added</b>.
+        Delete the last product of a category → the category is <b>removed</b>.
+      </p>
+
+      <p>Number of categories: <b id="categoryCount">0</b></p>
+      <p>As a JavaScript array: <code id="categoryArray">[]</code></p>
+      <!-- <ol> = numbered list. The number is the POSITION of the category. -->
+      <ol id="categoryList"></ol>
+
+      <div id="categoryMessage"></div>
+    </div>
+
+    <!-- ============ Task 5: Search a category ============ -->
+    <div class="card">
+      <h2>Search a Category <span class="task-tag">Task 5</span></h2>
+
+      <div class="form-row">
+        <label for="searchName">Category</label>
+        <input type="text" id="searchName" placeholder="e.g. Dairy">
+      </div>
+      <button onclick="searchCategory()">Search</button>
+
+      <div id="searchMessage"></div>
+    </div>
+
+  </div>
+
+  <!-- Our JavaScript. Kept at the END of body, so all the HTML above exists before the script runs. -->
+  <script src="script.js"></script>
+</body>
+</html>

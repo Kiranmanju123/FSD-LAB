@@ -5,7 +5,7 @@ const { connectDB } = require("./db/schema");
 const apiRoutes = require("./api");
 
 const app = express();
-const PORT = 5000;
+const PORT = 5002;
 
 app.use(cors());
 app.use(express.json());

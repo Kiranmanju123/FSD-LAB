@@ -3,21 +3,15 @@
 This folder has only **one file**: `schema.js`.
 It tells our program **where** MongoDB is and **what shape** our data has.
 
-It is inside `backend` because only the backend talks to MongoDB, and `schema.js`
-uses the `mongoose` package installed in `backend/node_modules`.
-
 ---
 
-## 1. One independent collection
+## 1. One collection
 
 ```
-Database:    university
+Database:    admission
 Collection:  admissions
 Documents:   one document = one student's admission
 ```
-
-The collection is **independent**: it has no links to any other collection.
-(If we add another collection later, for example `departments`, we would only store its `_id` here as a normal field.)
 
 ---
 
@@ -25,17 +19,13 @@ The collection is **independent**: it has no links to any other collection.
 
 ```js
 {
-  _id: ObjectId("6ad97e91..."),                      // MongoDB adds this id itself
+  _id: ObjectId("6b0c8d4e..."),                       // MongoDB adds this id itself
   studentName: "Ravi Kumar",
   registrationNumber: "12321",
-  email: "ravi@gmail.com",
   department: "Computer Science and Engineering",
-  nameLength: 10,                                    // Task 2
-  departmentCode: "CSE",                             // Task 3
-  isPalindrome: true,                                // Task 5
-  createdAt: ISODate("2026-10-29T10:30:00Z"),        // added by { timestamps: true }
-  updatedAt: ISODate("2026-10-29T10:30:00Z"),        // changes every time we save
-  __v: 0                                             // version number, Mongoose adds it
+  createdAt: ISODate("2026-12-03T10:30:00Z"),         // added by { timestamps: true }
+  updatedAt: ISODate("2026-12-03T10:30:00Z"),         // changes every time we update
+  __v: 0                                              // version number, Mongoose adds it
 }
 ```
 
@@ -43,19 +33,16 @@ The collection is **independent**: it has no links to any other collection.
 
 ## 3. The fields
 
-| Field | Type | Who fills it | Example | Task |
-|-------|------|--------------|---------|------|
-| `studentName` | String (required) | student (form) | `"Ravi Kumar"` | 1 |
-| `registrationNumber` | String (required) | student (form) | `"12321"` | 1 |
-| `email` | String (required) | student (form) | `"ravi@gmail.com"` | 1 |
-| `department` | String (required) | student (form) | `"Computer Science and Engineering"` | 1, 4 |
-| `nameLength` | Number | server | `10` | 2 |
-| `departmentCode` | String | server | `"CSE"` | 3 |
-| `isPalindrome` | Boolean | server | `true` = valid, `false` = invalid | 5 |
-| `createdAt` | Date | Mongoose (automatic) | `2026-10-29T10:30:00Z` | – |
-| `updatedAt` | Date | Mongoose (automatic) | `2026-10-29T10:30:00Z` | – |
+| Field | Type | Rule | Example | Task |
+|-------|------|------|---------|------|
+| `studentName` | String | required | `"Ravi Kumar"` | 1, 2 |
+| `registrationNumber` | String | required | `"12321"` | 1, 5 |
+| `department` | String | required | `"Computer Science and Engineering"` | 1, 3, 4 |
+| `createdAt` | Date | automatic | – | – |
+| `updatedAt` | Date | automatic | – | – |
 
-`registrationNumber` is a **String**, not a Number, because it can have letters (e.g. `CS2002SC`).
+`registrationNumber` is a **String**, not a Number: it can have letters (`CS2002`), and we use string
+functions (`split`, `reverse`, `join`) on it.
 
 ---
 
@@ -67,15 +54,14 @@ const mongoose = require("mongoose");
 Loads **Mongoose**, a package that lets us use MongoDB with normal JavaScript objects.
 
 ```js
-const MONGO_URL = "mongodb://127.0.0.1:27017/university";
+const MONGO_URL = "mongodb://127.0.0.1:27017/admission";
 ```
 
 | Part | Meaning |
 |------|---------|
-| `mongodb://` | we are talking to MongoDB |
 | `127.0.0.1` | this computer (we use it instead of `localhost`, which sometimes fails with new Node versions) |
 | `27017` | the port MongoDB runs on (default) |
-| `university` | our database name. MongoDB creates it by itself the first time we save data |
+| `admission` | our database name. MongoDB creates it by itself the first time we save data |
 
 ```js
 async function connectDB() {
@@ -83,60 +69,48 @@ async function connectDB() {
   console.log("Connected to MongoDB ->", MONGO_URL);
 }
 ```
-Connects to MongoDB. `await` waits until the connection is ready.
-`serverSelectionTimeoutMS: 5000` → if MongoDB is not running, show an error after 5 seconds (instead of 30).
+Connects to MongoDB. If MongoDB is not running, it shows an error after 5 seconds.
 
 ```js
 const admissionSchema = new mongoose.Schema(
   {
     studentName: { type: String, required: true },
     registrationNumber: { type: String, required: true },
-    email: { type: String, required: true },
-    department: { type: String, required: true },
-    nameLength: Number,
-    departmentCode: String,
-    isPalindrome: Boolean
+    department: { type: String, required: true }
   },
   { timestamps: true }
 );
 ```
-The **schema** is the "shape" of one document: which fields it has and their types.
+The **schema** is the "shape" of one document.
 
-- `required: true` → this field must be given, or Mongoose will not save.
-- `nameLength: Number` is a short way of writing `nameLength: { type: Number }`.
-- `{ timestamps: true }` → Mongoose adds `createdAt` and `updatedAt` and fills them in.
+| Word | Meaning |
+|------|---------|
+| `required: true` | this field must be given, or Mongoose will not save |
+| `{ timestamps: true }` | Mongoose adds `createdAt` and `updatedAt` |
 
 ```js
 const Admission = mongoose.model("Admission", admissionSchema);
 ```
-The **model** is what we use in the code to read and save data.
-Mongoose names the collection from the model name: `"Admission"` → small letters + plural → **`admissions`**.
+The **model** is what we use in the code. Collection name: `"Admission"` → small letters + plural → **`admissions`**.
 
-Model functions we use in the backend:
-
-| Function | What it does |
-|----------|--------------|
-| `Admission.create({...})` | save a new admission |
-| `Admission.find()` | get all admissions |
-| `Admission.findOne({...})` | get the first one that matches |
-| `Admission.findByIdAndDelete(id)` | remove one admission |
-| `admission.save()` | save the changes made to one document |
+| Function | What it does | Used in |
+|----------|--------------|---------|
+| `Admission.create({...})` | save a new admission | Create (Task 1) |
+| `Admission.find()` | get all admissions | Read, Tasks 2, 3, 4, 5 |
+| `admission.save()` | save the changes of one document | Task 4 |
+| `Admission.findByIdAndUpdate(id, {...})` | change one admission | Update |
+| `Admission.findByIdAndDelete(id)` | remove one admission | Delete |
 
 ```js
 module.exports = { connectDB, Admission };
 ```
-Shares `connectDB` and `Admission` with other files. The backend gets them with:
-```js
-const { connectDB } = require("./db/schema");      // in server.js
-const { Admission } = require("./db/schema");      // in api.js
-```
+Shares `connectDB` (used in `server.js`) and `Admission` (used in `api.js`).
 
 ---
 
 ## 5. Starting data
 
-There is **no** starting data and no migration script. The collection starts **empty**.
-Students add records from the form on the page.
+There is **no** starting data. The collection starts **empty**. Students add admissions from the page.
 
 ## 6. See the data yourself
 
@@ -144,7 +118,7 @@ Students add records from the form on the page.
 mongosh
 ```
 ```
-use university
+use admission
 db.admissions.find()
 ```
 **Remove all records:** `db.admissions.deleteMany({})`
