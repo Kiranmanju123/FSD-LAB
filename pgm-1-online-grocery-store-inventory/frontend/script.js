@@ -48,15 +48,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one object
-function readForm() {
-  return {
-    name: document.getElementById("name").value,
-    category: document.getElementById("category").value,
-    price: document.getElementById("price").value
-  };
-}
-
 // Helper: empty the form
 function clearForm() {
   document.getElementById("name").value = "";
@@ -138,11 +129,18 @@ function saveProduct() {
 // CREATE: send the new product to the server
 // =====================================================================
 async function createProduct() {
+  // Read what the user typed in the form, into one object
+  const product = {
+    name: document.getElementById("name").value,
+    category: document.getElementById("category").value,
+    price: document.getElementById("price").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/products`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(product) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -187,11 +185,18 @@ function editProduct(id) {
 // UPDATE: save the changes of the product we are editing
 // =====================================================================
 async function updateProduct() {
+  // Read what the user typed in the form, into one object
+  const product = {
+    name: document.getElementById("name").value,
+    category: document.getElementById("category").value,
+    price: document.getElementById("price").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/products/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(product)
     });
     const data = await response.json();
 

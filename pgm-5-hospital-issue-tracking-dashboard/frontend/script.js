@@ -50,17 +50,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one object
-function readForm() {
-  return {
-    title: document.getElementById("title").value,
-    description: document.getElementById("description").value,
-    category: document.getElementById("category").value,
-    priority: document.getElementById("priority").value,
-    status: document.getElementById("status").value
-  };
-}
-
 // Helper: empty the form (status goes back to "Open")
 function clearForm() {
   document.getElementById("title").value = "";
@@ -186,11 +175,20 @@ function saveIssue() {
 // CREATE: send the new issue to the server
 // =====================================================================
 async function createIssue() {
+  // Read what the user typed in the form, into one object
+  const issue = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    category: document.getElementById("category").value,
+    priority: document.getElementById("priority").value,
+    status: document.getElementById("status").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/issues`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(issue) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -237,11 +235,20 @@ function editIssue(id) {
 // UPDATE: save the changes of the issue we are editing
 // =====================================================================
 async function updateIssue() {
+  // Read what the user typed in the form, into one object
+  const issue = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    category: document.getElementById("category").value,
+    priority: document.getElementById("priority").value,
+    status: document.getElementById("status").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/issues/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(issue)
     });
     const data = await response.json();
 

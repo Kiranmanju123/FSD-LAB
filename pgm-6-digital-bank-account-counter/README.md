@@ -1,4 +1,5 @@
 # FSD Lab – Program 6
+
 ## Digital Bank Account Counter
 
 **Scenario:** A fintech company is developing a digital banking application that allows customers to view
@@ -6,13 +7,13 @@ account balance, perform deposits and withdrawals, and receive promotional bonus
 
 First we build simple **CRUD** (Create, Read, Update, Delete) for **accounts**. Then we add the **tasks**.
 
-| # | Task | API | On the page |
-|---|------|-----|-------------|
-| 1 | Initialize account balance | `POST /api/accounts` | **Open an Account** form: opening balance (empty = ₹0) |
-| 2 | Deposit funds | `PUT /api/deposit/:id` | **Bank Counter**: Deposit button |
-| 3 | Withdraw funds | `PUT /api/withdraw/:id` | **Bank Counter**: Withdraw button |
-| 4 | Double balance using promotional feature | `PUT /api/double/:id` | **Bank Counter**: Double Balance button |
-| 5 | Reset and fetch balance data | `PUT /api/reset/:id`, `GET /api/balance/:id` | **Bank Counter**: Reset and Fetch Balance buttons |
+| # | Task                                     | API                                              | On the page                                                   |
+| - | ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| 1 | Initialize account balance               | `POST /api/accounts`                           | **Open an Account** form: opening balance (empty = ₹0) |
+| 2 | Deposit funds                            | `PUT /api/deposit/:id`                         | **Bank Counter**: Deposit button                        |
+| 3 | Withdraw funds                           | `PUT /api/withdraw/:id`                        | **Bank Counter**: Withdraw button                       |
+| 4 | Double balance using promotional feature | `PUT /api/double/:id`                          | **Bank Counter**: Double Balance button                 |
+| 5 | Reset and fetch balance data             | `PUT /api/reset/:id`, `GET /api/balance/:id` | **Bank Counter**: Reset and Fetch Balance buttons       |
 
 ---
 
@@ -38,11 +39,11 @@ pgm-6-digital-bank-account-counter/
 └── README.md              -> this file
 ```
 
-| Want to understand... | Read |
-|-----------------------|------|
+| Want to understand...                          | Read                                        |
+| ---------------------------------------------- | ------------------------------------------- |
 | the database (schema, fields, sample document) | [backend/db/README.md](backend/db/README.md) |
-| the APIs | [backend/README.md](backend/README.md) |
-| what to write in the record book | [RECORD.md](RECORD.md) |
+| the APIs                                       | [backend/README.md](backend/README.md)       |
+| what to write in the record book               | [RECORD.md](RECORD.md)                       |
 
 ## 2. How the parts talk to each other
 
@@ -56,24 +57,26 @@ pgm-6-digital-bank-account-counter/
 
 ## 3. APIs
 
-| | Method | URL | What it does |
-|-|--------|-----|--------------|
-| **CRUD** | `POST` | `/api/accounts` | open an account with its opening balance (Task 1) |
-| | `GET` | `/api/accounts` | get all accounts |
-| | `PUT` | `/api/accounts/:id` | update an account |
-| | `DELETE` | `/api/accounts/:id` | delete an account |
-| **Tasks** | `PUT` | `/api/deposit/:id` | balance + amount (Task 2) |
-| | `PUT` | `/api/withdraw/:id` | balance − amount, only if there is enough money (Task 3) |
-| | `PUT` | `/api/double/:id` | balance × 2 (Task 4) |
-| | `PUT` | `/api/reset/:id` | balance = 0 (Task 5) |
-| | `GET` | `/api/balance/:id` | fetch the balance (Task 5) |
+|                 | Method     | URL                   | What it does                                              |
+| --------------- | ---------- | --------------------- | --------------------------------------------------------- |
+| **CRUD**  | `POST`   | `/api/accounts`     | open an account with its opening balance (Task 1)         |
+|                 | `GET`    | `/api/accounts`     | get all accounts                                          |
+|                 | `PUT`    | `/api/accounts/:id` | update an account                                         |
+|                 | `DELETE` | `/api/accounts/:id` | delete an account                                         |
+| **Tasks** | `PUT`    | `/api/deposit/:id`  | balance + amount (Task 2)                                 |
+|                 | `PUT`    | `/api/withdraw/:id` | balance − amount, only if there is enough money (Task 3) |
+|                 | `PUT`    | `/api/double/:id`   | balance × 2 (Task 4)                                     |
+|                 | `PUT`    | `/api/reset/:id`    | balance = 0 (Task 5)                                      |
+|                 | `GET`    | `/api/balance/:id`  | fetch the balance (Task 5)                                |
 
 ## 4. Database – one collection
 
 Database `bank`, collection `accounts`, one document per account:
+
 ```js
 { accountNumber: "1001", holderName: "Ravi Kumar", balance: 1000, createdAt: ..., updatedAt: ... }
 ```
+
 The collection starts **empty**. Students open accounts from the page.
 
 ---
@@ -83,20 +86,25 @@ The collection starts **empty**. Students open accounts from the page.
 MongoDB must be running. Open a terminal in the `pgm-6-digital-bank-account-counter` folder.
 
 **Step 1 – go into the backend folder**
+
 ```bash
 cd backend
 ```
 
 **Step 2 – install the packages** (only the first time; this creates `backend/node_modules`)
+
 ```bash
 npm install --registry=https://registry.npmjs.org/
 ```
 
 **Step 3 – start the server**
+
 ```bash
 npm start
 ```
+
 You should see:
+
 ```
 Connected to MongoDB -> mongodb://127.0.0.1:27017/bank
 Server is running. Open http://localhost:5006 in your browser
@@ -112,10 +120,10 @@ Server is running. Open http://localhost:5006 in your browser
 
 1. **Create** (Task 1) – open 2 accounts:
 
-   | Account Number | Holder Name | Opening Balance |
-   |----------------|-------------|-----------------|
-   | 1001 | Ravi Kumar | 1000 |
-   | 1002 | Priya Sharma | (leave empty) |
+   | Account Number | Holder Name  | Opening Balance |
+   | -------------- | ------------ | --------------- |
+   | 1001           | Ravi Kumar   | 1000            |
+   | 1002           | Priya Sharma | (leave empty)   |
 
    Priya's balance starts at **₹0** (the schema `default`).
 2. Click **Save Account** with an empty form → red error from the schema (`Path accountNumber is required` ...).
@@ -135,14 +143,14 @@ See the data in MongoDB: `mongosh` → `use bank` → `db.accounts.find()`
 
 ## 7. Common errors
 
-| What you see | Why | Fix |
-|--------------|-----|-----|
-| `Could not connect to MongoDB ... ECONNREFUSED` | MongoDB is not running | Start MongoDB, then `npm start` again |
-| `EADDRINUSE: address already in use :::5006` | server already running in another terminal | close it (`Ctrl + C`) |
-| Page shows *Cannot connect to the server* | backend is not started | `cd backend`, then `npm start` |
-| `Cannot find module 'express'` | packages not installed, or `npm start` run outside `backend` | `cd backend`, then `npm install --registry=https://registry.npmjs.org/` |
-| `npm error ... Could not read package.json` | the terminal is not in the `backend` folder | `cd backend` first |
-| `Account validation failed: ... is required` | a form box was left empty | fill Account Number and Holder Name |
+| What you see                                      | Why                                                              | Fix                                                                         |
+| ------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `Could not connect to MongoDB ... ECONNREFUSED` | MongoDB is not running                                           | Start MongoDB, then `npm start` again                                     |
+| `EADDRINUSE: address already in use :::5006`    | server already running in another terminal                       | close it (`Ctrl + C`)                                                     |
+| Page shows *Cannot connect to the server*       | backend is not started                                           | `cd backend`, then `npm start`                                          |
+| `Cannot find module 'express'`                  | packages not installed, or `npm start` run outside `backend` | `cd backend`, then `npm install --registry=https://registry.npmjs.org/` |
+| `npm error ... Could not read package.json`     | the terminal is not in the `backend` folder                    | `cd backend` first                                                        |
+| `Account validation failed: ... is required`    | a form box was left empty                                        | fill Account Number and Holder Name                                         |
 
 ## 8. Viva questions
 

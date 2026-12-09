@@ -48,15 +48,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one object   (Task 1)
-function readForm() {
-  return {
-    studentName: document.getElementById("studentName").value,
-    registrationNumber: document.getElementById("registrationNumber").value,
-    department: document.getElementById("department").value
-  };
-}
-
 // Helper: empty the form
 function clearForm() {
   document.getElementById("studentName").value = "";
@@ -128,11 +119,18 @@ function saveAdmission() {
 // CREATE: send the new admission to the server   (Task 1)
 // =====================================================================
 async function createAdmission() {
+  // Read what the user typed in the form, into one object
+  const admission = {
+    studentName: document.getElementById("studentName").value,
+    registrationNumber: document.getElementById("registrationNumber").value,
+    department: document.getElementById("department").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/admissions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(admission) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -177,11 +175,18 @@ function editAdmission(id) {
 // UPDATE: save the changes of the admission we are editing
 // =====================================================================
 async function updateAdmission() {
+  // Read what the user typed in the form, into one object
+  const admission = {
+    studentName: document.getElementById("studentName").value,
+    registrationNumber: document.getElementById("registrationNumber").value,
+    department: document.getElementById("department").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/admissions/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(admission)
     });
     const data = await response.json();
 
@@ -299,7 +304,8 @@ async function loadDepartmentCode() {
 // TASK 4: replace old text with new text in all department names
 // =====================================================================
 async function replaceDepartment() {
-  const body = {
+  // Read the two boxes into one object
+  const names = {
     oldName: document.getElementById("oldName").value,
     newName: document.getElementById("newName").value
   };
@@ -308,7 +314,7 @@ async function replaceDepartment() {
     const response = await fetch(`${API_URL}/replace-department`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(names)
     });
     const data = await response.json();
 

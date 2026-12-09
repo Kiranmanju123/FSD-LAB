@@ -66,9 +66,11 @@ pgm-N-.../
   2. **Table** – Read / Delete (Edit and Delete buttons on every row)
   3. **One card for each task**, in task order
 - A small **yellow label** on each card says which task it is for (`Task 3`, `CRUD: Read / Delete` …).
-- `script.js` has the same parts everywhere: `API_URL`, `showMessage()`, `readForm()`, `clearForm()`,
+- `script.js` has the same parts everywhere: `API_URL`, `showMessage()`, `clearForm()`,
   `refreshPage()`, then the CRUD functions, then one function for each task.
+  `createX()` and `updateX()` first read the form boxes into one object, then send it with `fetch`.
   Every `fetch` does the same 3 steps: call → read JSON → red error or green result.
+- **Frontend teaching guide:** [FRONTEND-GUIDE.md](FRONTEND-GUIDE.md) (uses Program 6 as the example).
 
 **4. Documents (in every program)**
 

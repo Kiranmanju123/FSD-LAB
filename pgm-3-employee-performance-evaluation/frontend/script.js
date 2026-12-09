@@ -50,17 +50,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one OBJECT   (Task 1)
-function readForm() {
-  return {
-    employeeId: document.getElementById("employeeId").value,
-    name: document.getElementById("name").value,
-    department: document.getElementById("department").value,
-    experience: document.getElementById("experience").value,
-    rating: document.getElementById("rating").value
-  };
-}
-
 // Helper: empty the form
 function clearForm() {
   document.getElementById("employeeId").value = "";
@@ -148,11 +137,20 @@ function saveEmployee() {
 // CREATE: send the employee object to the server, which stores it   (Task 1 + 2)
 // =====================================================================
 async function createEmployee() {
+  // Task 1: make one employee OBJECT from what the user typed in the form
+  const employee = {
+    employeeId: document.getElementById("employeeId").value,
+    name: document.getElementById("name").value,
+    department: document.getElementById("department").value,
+    experience: document.getElementById("experience").value,
+    rating: document.getElementById("rating").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/employees`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(employee) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -205,11 +203,20 @@ function editEmployee(id) {
 // UPDATE: save the changes of the employee we are editing
 // =====================================================================
 async function updateEmployee() {
+  // Task 1: make one employee OBJECT from what the user typed in the form
+  const employee = {
+    employeeId: document.getElementById("employeeId").value,
+    name: document.getElementById("name").value,
+    department: document.getElementById("department").value,
+    experience: document.getElementById("experience").value,
+    rating: document.getElementById("rating").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/employees/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(employee)
     });
     const data = await response.json();
 

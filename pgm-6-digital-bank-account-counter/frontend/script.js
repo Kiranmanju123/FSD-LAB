@@ -49,20 +49,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one object
-function readForm() {
-  const account = {
-    accountNumber: document.getElementById("accountNumber").value,
-    holderName: document.getElementById("holderName").value
-  };
-  // Send the balance only if something is typed (empty -> the schema default 0 is used)
-  const balance = document.getElementById("balance").value;
-  if (balance !== "") {
-    account.balance = balance;
-  }
-  return account;
-}
-
 // Helper: empty the form
 function clearForm() {
   document.getElementById("accountNumber").value = "";
@@ -163,11 +149,22 @@ function saveAccount() {
 // CREATE: open a new account   (Task 1: initialize the balance)
 // =====================================================================
 async function createAccount() {
+  // Read what the user typed in the form, into one object
+  const account = {
+    accountNumber: document.getElementById("accountNumber").value,
+    holderName: document.getElementById("holderName").value
+  };
+  // Send the balance only if something is typed (empty -> the schema default 0 is used)
+  const balance = document.getElementById("balance").value;
+  if (balance !== "") {
+    account.balance = balance;
+  }
+
   try {
     const response = await fetch(`${API_URL}/accounts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(account) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -212,11 +209,22 @@ function editAccount(id) {
 // UPDATE: save the changes of the account we are editing
 // =====================================================================
 async function updateAccount() {
+  // Read what the user typed in the form, into one object
+  const account = {
+    accountNumber: document.getElementById("accountNumber").value,
+    holderName: document.getElementById("holderName").value
+  };
+  // Send the balance only if something is typed (empty -> the schema default 0 is used)
+  const balance = document.getElementById("balance").value;
+  if (balance !== "") {
+    account.balance = balance;
+  }
+
   try {
     const response = await fetch(`${API_URL}/accounts/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(account)
     });
     const data = await response.json();
 
@@ -285,11 +293,14 @@ async function deposit() {
     return;
   }
 
+  // Read the amount the user typed
+  const amount = document.getElementById("amount").value;
+
   try {
     const response = await fetch(`${API_URL}/deposit/${chosenAccountId()}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: document.getElementById("amount").value })
+      body: JSON.stringify({ amount: amount })
     });
     const data = await response.json();
 
@@ -315,11 +326,14 @@ async function withdraw() {
     return;
   }
 
+  // Read the amount the user typed
+  const amount = document.getElementById("amount").value;
+
   try {
     const response = await fetch(`${API_URL}/withdraw/${chosenAccountId()}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: document.getElementById("amount").value })
+      body: JSON.stringify({ amount: amount })
     });
     const data = await response.json();
 

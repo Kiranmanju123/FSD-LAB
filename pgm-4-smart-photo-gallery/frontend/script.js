@@ -54,15 +54,6 @@ function showMessage(elementId, text, isError) {
   }
 }
 
-// Helper: read the form boxes and return them as one object
-function readForm() {
-  return {
-    title: document.getElementById("title").value,
-    description: document.getElementById("description").value,
-    imageUrl: document.getElementById("imageUrl").value
-  };
-}
-
 // Helper: empty the form
 function clearForm() {
   document.getElementById("title").value = "";
@@ -139,11 +130,18 @@ function savePhoto() {
 // CREATE: send the new photo to the server
 // =====================================================================
 async function createPhoto() {
+  // Read what the user typed in the form, into one object
+  const photo = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    imageUrl: document.getElementById("imageUrl").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/photos`, {
       method: "POST",
       headers: { "Content-Type": "application/json" }, // tell the server we are sending JSON
-      body: JSON.stringify(readForm()) // convert the JS object into JSON text
+      body: JSON.stringify(photo) // convert the JS object into JSON text
     });
     const data = await response.json();
 
@@ -188,11 +186,18 @@ function editPhoto(id) {
 // UPDATE: save the changes of the photo we are editing
 // =====================================================================
 async function updatePhoto() {
+  // Read what the user typed in the form, into one object
+  const photo = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    imageUrl: document.getElementById("imageUrl").value
+  };
+
   try {
     const response = await fetch(`${API_URL}/photos/${editingId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readForm())
+      body: JSON.stringify(photo)
     });
     const data = await response.json();
 
