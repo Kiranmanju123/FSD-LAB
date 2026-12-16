@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Management System</title>
+
+  <!-- Simple CSS. The first part is the SAME in all the programs. -->
+  <style>
+    /* ================================================================
+       This part is the SAME in all the programs
+       ================================================================ */
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6f5;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      background: #00695c;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 0;
+    }
+    /* White box for each part of the page */
+    .card {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #00695c;
+      font-size: 20px;
+    }
+    /* Small yellow label that tells which lab task this part of the page is for */
+    .task-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #222;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    /* Each form row: label on the left, input on the right */
+    .form-row {
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      display: inline-block;
+      width: 130px;
+      font-weight: bold;
+      vertical-align: top;
+    }
+    input, select, textarea {
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      width: 350px;
+      max-width: 100%;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      height: 70px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 15px;
+      border: none;
+      border-radius: 4px;
+      background: #00695c;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    button.grey {
+      background: #757575;
+    }
+    button.edit {
+      background: #ef6c00;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    button.delete {
+      background: #c62828;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e0f2f1;
+    }
+    /* Message boxes: green = success, red = error */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .success {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+    .error {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+    .hint {
+      color: #555;
+      font-size: 14px;
+    }
+    /* ================================================================
+       Only for this program
+       ================================================================ */
+    code {
+      background: #f1f3f5;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    /* Available in the table: green = Yes, red = No */
+    .yes {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+    .no {
+      color: #c62828;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>🍽️ Restaurant Management System</h1>
+
+    <!-- ============ CRUD: the form (Create + Update) ============ -->
+    <div class="card">
+      <!-- The title changes to "Edit Dish" when we click Edit -->
+      <h2><span id="formTitle">Add Dish</span> <span class="task-tag">CRUD: Create / Update</span> <span class="task-tag">Task 2</span></h2>
+
+      <div class="form-row">
+        <label for="name">Dish Name</label>
+        <input type="text" id="name" placeholder="e.g. Masala Dosa">
+      </div>
+      <div class="form-row">
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="">-- Choose a category --</option>
+          <option>Starter</option>
+          <option>Main Course</option>
+          <option>Dessert</option>
+          <option>Drinks</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="price">Price (₹)</label>
+        <input type="number" id="price" placeholder="e.g. 80">
+      </div>
+      <div class="form-row">
+        <label for="available">Available</label>
+        <select id="available">
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </select>
+      </div>
+
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="saveButton" onclick="saveDish()">Save Dish</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="cancelButton" class="grey" onclick="cancelEdit()" style="display: none;">Cancel</button>
+
+      <div id="formMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Dishes (<span id="dishCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span> <span class="task-tag">Task 2</span></h2>
+      <p class="hint"><b>Edit</b> = change a dish (for example its price). <b>Delete</b> = remove a dish.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Dish Name</th>
+            <th>Category</th>
+            <th>Price (₹)</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadDishes function) -->
+        <tbody id="dishRows"></tbody>
+      </table>
+
+      <div id="listMessage"></div>
+    </div>
+
+    <!-- ============ Task 1 + Task 3: schema and APIs (backend only) ============ -->
+    <div class="card">
+      <h2>MongoDB Schema and Express APIs <span class="task-tag">Task 1</span> <span class="task-tag">Task 3</span></h2>
+      <p class="hint">
+        These two tasks are in the backend. Task 1: the schema is in <code>backend/db/schema.js</code>.
+        Task 3: the APIs are in <code>backend/api.js</code>. This page uses these 5 APIs:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>URL</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>POST</td><td>/api/dishes</td><td>add a new dish</td></tr>
+          <tr><td>GET</td><td><a href="/api/dishes" target="_blank">/api/dishes</a></td><td>get all dishes (click to see the JSON)</td></tr>
+          <tr><td>PUT</td><td>/api/dishes/:id</td><td>update a dish</td></tr>
+          <tr><td>DELETE</td><td>/api/dishes/:id</td><td>remove a dish</td></tr>
+          <tr><td>GET</td><td><a href="/api/menu" target="_blank">/api/menu</a></td><td>get the updated menu (click to see the JSON)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============ Task 4: Display updated menu data ============ -->
+    <div class="card">
+      <h2>Today's Menu (<span id="menuCount">0</span>) <span class="task-tag">Task 4</span></h2>
+      <p class="hint">
+        The menu is loaded again after every change. It shows only the <b>available</b> dishes,
+        and the dish that was changed last comes first.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Dish Name</th>
+            <th>Category</th>
+            <th>Price (₹)</th>
+            <th>Last Updated</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadMenu function) -->
+        <tbody id="menuRows"></tbody>
+      </table>
+
+      <div id="menuMessage"></div>
+    </div>
+
+  </div>
+
+  <!-- Our JavaScript. Kept at the END of body, so all the HTML above exists before the script runs. -->
+  <script src="script.js"></script>
+</body>
+</html>
