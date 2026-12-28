@@ -14,14 +14,14 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **issues**. Th
 | 4 | Organize issue data | `GET /api/organize` | **Issues by Category**: 3 lists |
 | 5 | Render dynamic lists | `GET /api/status/:status` | **Issues by Status**: the list is built again for the chosen status |
 
-> **Task 1 and React:** all 6 programs use plain HTML, CSS and JavaScript, so the students see the same
+> **Task 1 and React:** all the programs use plain HTML, CSS and JavaScript, so the students see the same
 > code style everywhere. A React component is a **function that returns a piece of the page**. We write
 > our components the same way, as plain JavaScript functions that return HTML text:
 > `StatusBadge(status)`, `IssueRow(issue, number)` and `IssueItem(issue)`.
 
 ---
 
-## 1. Folder structure (the same in all 6 programs)
+## 1. Folder structure (the same in all the programs)
 
 ```
 pgm-5-hospital-issue-tracking-dashboard/
@@ -29,7 +29,7 @@ pgm-5-hospital-issue-tracking-dashboard/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Issue schema/model
 │   │   └── README.md      -> explains the database code
-│   ├── server.js          -> server setup + start (same in all 6 programs, only PORT changes)
+│   ├── server.js          -> server setup + start (same in all the programs, only PORT changes)
 │   ├── api.js             -> all the APIs: CRUD first, then the tasks
 │   ├── package.json       -> backend packages (express, mongoose, cors) + npm start
 │   ├── package-lock.json

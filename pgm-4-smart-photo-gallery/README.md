@@ -18,7 +18,7 @@ Tasks 1, 3 and 4 happen only in the browser (`frontend/script.js`), so they need
 
 ---
 
-## 1. Folder structure (the same in all 6 programs)
+## 1. Folder structure (the same in all the programs)
 
 ```
 pgm-4-smart-photo-gallery/
@@ -26,7 +26,7 @@ pgm-4-smart-photo-gallery/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Photo schema/model
 │   │   └── README.md      -> explains the database code
-│   ├── server.js          -> server setup + start (same in all 6 programs, only PORT changes)
+│   ├── server.js          -> server setup + start (same in all the programs, only PORT changes)
 │   ├── api.js             -> all the APIs: CRUD first, then the tasks
 │   ├── package.json       -> backend packages (express, mongoose, cors) + npm start
 │   ├── package-lock.json

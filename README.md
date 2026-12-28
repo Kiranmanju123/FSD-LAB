@@ -1,6 +1,6 @@
-# FSD Lab – 8 Programs
+# FSD Lab – 12 Programs
 
-All 8 programs are built in **exactly the same way**. Once a student understands Program 1,
+All 12 programs are built in **exactly the same way**. Once a student understands Program 1,
 every other program looks familiar: same folders, same backend pattern, same page layout, same colours.
 
 | # | Program | Folder | Database → collection | Open in browser |
@@ -13,8 +13,13 @@ every other program looks familiar: same folders, same backend pattern, same pag
 | 6 | Digital Bank Account Counter | `pgm-6-digital-bank-account-counter` | `bank` → `accounts` | http://localhost:5006 |
 | 7 | E-Commerce Product API | `pgm-7-ecommerce-product-api` | `ecommerce` → `products` | http://localhost:5007 |
 | 8 | Restaurant Management System | `pgm-8-restaurant-management-system` | `restaurant` → `dishes` | http://localhost:5008 |
+| 9 | Smart Library Management Portal | `pgm-9-smart-library-management-portal` | `library` → `books` | http://localhost:5009 |
+| 10 | Campus Placement Management System | `pgm-10-campus-placement-management-system` | `placement` → `companies`, `students` | http://localhost:5010 |
+| 11 | Weather Information Dashboard | `pgm-11-weather-information-dashboard` | `weather` → `cities` | http://localhost:5011 |
+| 12 | User Authentication System | `pgm-12-user-authentication-system` | `employeeportal` → `users` | http://localhost:5012 |
 
-Program **N** always runs on port **500N**, so all 8 can even run at the same time.
+The port is always **5000 + the program number** (Program 1 → 5001, Program 12 → 5012), so all 12 can even run at
+the same time.
 
 ---
 
@@ -40,7 +45,7 @@ pgm-N-.../
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + ONE schema/model
 │   │   └── README.md
-│   ├── server.js          -> the same in all 8 programs (only the PORT changes)
+│   ├── server.js          -> the same in all 12 programs (only the PORT changes)
 │   ├── api.js             -> CRUD APIs first, then the task APIs
 │   ├── package.json       -> express, mongoose, cors
 │   └── README.md
@@ -54,20 +59,25 @@ pgm-N-.../
 (Program 4 also has `frontend/images` for its photos.)
 
 **2. Backend**
-- One collection per program, with `{ timestamps: true }`.
+- One collection per program, with `{ timestamps: true }`. Only **Program 10** has two (companies and students),
+  so it has the same 4 CRUD APIs two times.
 - `api.js` starts with a comment that lists all the APIs.
 - First the 4 **CRUD** APIs: `POST`, `GET`, `PUT /:id`, `DELETE /:id`. Then the **task** APIs.
 - Every API has the same shape: `try { ... res.json(...) } catch (error) { res.status(500)... }`.
 - No helper files and no extra checks. The rules are in the schema (`required`, `enum`, `min`, `default`).
-  Only **Program 7** also checks the data inside `api.js`, because validation is one of its tasks.
+  Only **Program 7** (validation is one of its tasks) and **Program 12** (register and login) also check the data
+  inside `api.js`.
   Task logic uses only simple `for` loops and `if / else`.
 
 **3. Frontend (the page)**
-- The same CSS in all 8 pages (the first part of the `<style>` is identical).
+- The same CSS in all 12 pages (the first part of the `<style>` is identical).
 - The same order on every page:
   1. **Form** – Create / Update (one button: Save ↔ Update, plus Cancel)
   2. **Table** – Read / Delete (Edit and Delete buttons on every row)
   3. **One card for each task**, in task order
+
+  Only **Program 12** has another order, because a user must first register and login: Register → Login → the two
+  protected pages.
 - A small **yellow label** on each card says which task it is for (`Task 3`, `CRUD: Read / Delete` …).
 - `script.js` has the same parts everywhere: `API_URL`, `showMessage()`, `clearForm()`,
   `refreshPage()`, then the CRUD functions, then one function for each task.
@@ -93,6 +103,12 @@ pgm-N-.../
   (`StatusBadge`, `IssueRow`, `IssueItem`) – the same idea as a React component.
 - **Program 7, Task 5 "Test APIs using JSON data":** use **Postman**. The steps and the JSON data to copy are in
   the program's README, section 7. Without Postman, the last card on the page does the same thing.
+- **Program 11** needs the **internet** for the weather (the CRUD works without it). It uses two free public APIs,
+  with no account and no key. The free city search allows about **1 search per second**, so let the students click
+  one after the other, not all at the same moment.
+- **Program 12 "MERN Stack":** again plain HTML, CSS and JavaScript in place of React. The password hash and the
+  login token are made with `crypto`, which is already inside Node.js, so there is **no new package** to install.
+  The **first** user who registers becomes the **admin**.
 - **Records:** `server.js` is written in full only in the records of Program 1 and Program 7 (where creating the
   server is Task 1). The other records say "same as Program 1, only the PORT changes", to save a page.
 - All collections start **empty**. Each program's README has the exact data to type in class and the

@@ -41,7 +41,7 @@ Open a `GET` API in the browser to see its JSON: http://localhost:5003/api/repor
 
 ## 2. server.js – only the server
 
-`server.js` is **the same in all 6 programs**. Only the port changes (Program 3 → `5003`).
+`server.js` is **the same in all the programs**. Only the port changes (Program 3 → `5003`).
 
 ```js
 app.use(cors());              // allow a page from another address (e.g. Live Server) to call us

@@ -17,7 +17,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **products**. 
 
 ---
 
-## 1. Folder structure (the same in all 6 programs)
+## 1. Folder structure (the same in all the programs)
 
 ```
 pgm-1-online-grocery-store-inventory/
@@ -25,7 +25,7 @@ pgm-1-online-grocery-store-inventory/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Product schema/model
 │   │   └── README.md      -> explains the database code
-│   ├── server.js          -> server setup + start (same in all 6 programs, only PORT changes)
+│   ├── server.js          -> server setup + start (same in all the programs, only PORT changes)
 │   ├── api.js             -> all the APIs: CRUD first, then the tasks
 │   ├── package.json       -> backend packages (express, mongoose, cors) + npm start
 │   ├── package-lock.json

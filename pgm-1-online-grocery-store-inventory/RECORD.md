@@ -105,7 +105,7 @@ const Product = mongoose.model("Product", productSchema);
 module.exports = { connectDB, Product };
 ```
 
-### 6b. `backend/server.js` (the same in all 6 programs – only the PORT changes)
+### 6b. `backend/server.js` (the same in all the programs – only the PORT changes)
 ```js
 const express = require("express");
 const cors = require("cors");

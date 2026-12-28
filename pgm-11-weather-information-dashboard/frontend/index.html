@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Information Dashboard</title>
+
+  <!-- Simple CSS. The first part is the SAME in all the programs. -->
+  <style>
+    /* ================================================================
+       This part is the SAME in all the programs
+       ================================================================ */
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6f5;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      background: #00695c;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 0;
+    }
+    /* White box for each part of the page */
+    .card {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #00695c;
+      font-size: 20px;
+    }
+    /* Small yellow label that tells which lab task this part of the page is for */
+    .task-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #222;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    /* Each form row: label on the left, input on the right */
+    .form-row {
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      display: inline-block;
+      width: 130px;
+      font-weight: bold;
+      vertical-align: top;
+    }
+    input, select, textarea {
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      width: 350px;
+      max-width: 100%;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      height: 70px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 15px;
+      border: none;
+      border-radius: 4px;
+      background: #00695c;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    button.grey {
+      background: #757575;
+    }
+    button.edit {
+      background: #ef6c00;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    button.delete {
+      background: #c62828;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e0f2f1;
+    }
+    /* Message boxes: green = success, red = error */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .success {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+    .error {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+    .hint {
+      color: #555;
+      font-size: 14px;
+    }
+    /* ================================================================
+       Only for this program
+       ================================================================ */
+    button.details {
+      background: #1565c0;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    .count-boxes {
+      margin-top: 15px;
+    }
+    /* Coloured number boxes */
+    .count-boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .count-box {
+      flex: 1;
+      min-width: 140px;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      color: white;
+      background: #546e7a;
+    }
+    .count-box b {
+      display: block;
+      font-size: 28px;
+    }
+    .green {
+      background: #2e7d32;
+    }
+    .red {
+      background: #c62828;
+    }
+    .blue {
+      background: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>🌤️ Weather Information Dashboard</h1>
+
+    <!-- ============ CRUD: the form (Create + Update) ============ -->
+    <div class="card">
+      <!-- The title changes to "Edit City" when we click Edit -->
+      <h2><span id="formTitle">Add City</span> <span class="task-tag">CRUD: Create / Update</span></h2>
+      <p class="hint">Save the cities you want to visit. Then you can see their weather with one click.</p>
+
+      <div class="form-row">
+        <label for="name">City Name</label>
+        <input type="text" id="name" placeholder="e.g. Mysuru">
+      </div>
+      <div class="form-row">
+        <label for="note">Travel Note</label>
+        <input type="text" id="note" placeholder="e.g. Visit the palace">
+      </div>
+
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="saveButton" onclick="saveCity()">Save City</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="cancelButton" class="grey" onclick="cancelEdit()" style="display: none;">Cancel</button>
+
+      <div id="formMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Cities (<span id="cityCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span></h2>
+      <p class="hint"><b>Edit</b> = change a city. <b>Delete</b> = remove a city. <b>Weather</b> = show its weather below.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>City Name</th>
+            <th>Travel Note</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadCities function) -->
+        <tbody id="cityRows"></tbody>
+      </table>
+
+      <div id="listMessage"></div>
+    </div>
+
+    <!-- ============ Task: search a city and display its weather ============ -->
+    <div class="card" id="weatherCard">
+      <h2>Current Weather <span class="task-tag">Task: Search City + Weather</span></h2>
+      <p class="hint">Type any city in the world. This needs the internet.</p>
+
+      <div class="form-row">
+        <label for="searchCity">City</label>
+        <input type="text" id="searchCity" placeholder="e.g. Bengaluru">
+      </div>
+      <button onclick="getWeather()">Get Weather</button>
+
+      <div id="weatherMessage"></div>
+
+      <!-- Hidden until we have the weather. Filled in by script.js (getWeather function) -->
+      <div class="count-boxes" id="weatherBoxes" style="display: none;">
+        <div class="count-box red"><b id="temperature">–</b>Temperature</div>
+        <div class="count-box"><b id="condition">–</b>Condition</div>
+        <div class="count-box blue"><b id="humidity">–</b>Humidity</div>
+        <div class="count-box green"><b id="windSpeed">–</b>Wind</div>
+      </div>
+
+      <p class="hint">
+        City search: <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>.
+        Weather data: <a href="https://open-meteo.com/" target="_blank">Open-Meteo.com</a>.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Our JavaScript. Kept at the END of body, so all the HTML above exists before the script runs. -->
+  <script src="script.js"></script>
+</body>
+</html>

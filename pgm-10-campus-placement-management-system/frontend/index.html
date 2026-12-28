@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Placement Management System</title>
+
+  <!-- Simple CSS. The first part is the SAME in all the programs. -->
+  <style>
+    /* ================================================================
+       This part is the SAME in all the programs
+       ================================================================ */
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6f5;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1 {
+      background: #00695c;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 0;
+    }
+    /* White box for each part of the page */
+    .card {
+      background: white;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #00695c;
+      font-size: 20px;
+    }
+    /* Small yellow label that tells which lab task this part of the page is for */
+    .task-tag {
+      display: inline-block;
+      background: #ffca28;
+      color: #222;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    /* Each form row: label on the left, input on the right */
+    .form-row {
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      display: inline-block;
+      width: 130px;
+      font-weight: bold;
+      vertical-align: top;
+    }
+    input, select, textarea {
+      padding: 8px;
+      font-size: 15px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      width: 350px;
+      max-width: 100%;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    textarea {
+      height: 70px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 15px;
+      border: none;
+      border-radius: 4px;
+      background: #00695c;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    button.grey {
+      background: #757575;
+    }
+    button.edit {
+      background: #ef6c00;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    button.delete {
+      background: #c62828;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e0f2f1;
+    }
+    /* Message boxes: green = success, red = error */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .success {
+      background: #e8f5e9;
+      color: #1b5e20;
+      border: 1px solid #a5d6a7;
+    }
+    .error {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+    }
+    .hint {
+      color: #555;
+      font-size: 14px;
+    }
+    /* ================================================================
+       Only for this program
+       ================================================================ */
+    button.select {
+      background: #2e7d32;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+    .count-boxes {
+      margin-bottom: 15px;
+    }
+    /* Coloured number boxes */
+    .count-boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .count-box {
+      flex: 1;
+      min-width: 140px;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      color: white;
+      background: #546e7a;
+    }
+    .count-box b {
+      display: block;
+      font-size: 28px;
+    }
+    .green {
+      background: #2e7d32;
+    }
+    .red {
+      background: #c62828;
+    }
+    .blue {
+      background: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>🎓 Campus Placement Management System</h1>
+
+    <!-- ============ CRUD: the company form (Create + Update) ============ -->
+    <div class="card">
+      <!-- The title changes to "Edit Company" when we click Edit -->
+      <h2><span id="companyFormTitle">Add Company</span> <span class="task-tag">CRUD: Create / Update</span> <span class="task-tag">Task 1</span> <span class="task-tag">Task 2</span></h2>
+      <p class="hint">For the recruiter: post a job opportunity.</p>
+
+      <div class="form-row">
+        <label for="companyName">Company Name</label>
+        <input type="text" id="companyName" placeholder="e.g. Tech One">
+      </div>
+      <div class="form-row">
+        <label for="jobRole">Job Role</label>
+        <input type="text" id="jobRole" placeholder="e.g. Developer">
+      </div>
+      <div class="form-row">
+        <label for="salary">Salary (LPA)</label>
+        <input type="number" id="salary" placeholder="e.g. 6">
+      </div>
+
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="companySaveButton" onclick="saveCompany()">Save Company</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="companyCancelButton" class="grey" onclick="cancelCompanyEdit()" style="display: none;">Cancel</button>
+
+      <div id="companyFormMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the company table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Companies (<span id="companyCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span> <span class="task-tag">Task 2</span></h2>
+      <p class="hint"><b>Edit</b> = change a company. <b>Delete</b> = remove a company.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company Name</th>
+            <th>Job Role</th>
+            <th>Salary (LPA)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadCompanies function) -->
+        <tbody id="companyRows"></tbody>
+      </table>
+
+      <div id="companyListMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the student form (Create + Update) ============ -->
+    <div class="card" id="studentForm">
+      <!-- The title changes to "Edit Student" when we click Edit -->
+      <h2><span id="studentFormTitle">Student Registration</span> <span class="task-tag">CRUD: Create / Update</span> <span class="task-tag">Task 1</span> <span class="task-tag">Task 3</span></h2>
+      <p class="hint">For the student: register for a company.</p>
+
+      <div class="form-row">
+        <label for="studentName">Student Name</label>
+        <input type="text" id="studentName" placeholder="e.g. Ravi Kumar">
+      </div>
+      <div class="form-row">
+        <label for="registrationNumber">Registration No.</label>
+        <input type="text" id="registrationNumber" placeholder="e.g. CS101">
+      </div>
+      <div class="form-row">
+        <label for="branch">Branch</label>
+        <select id="branch">
+          <option value="">-- Choose a branch --</option>
+          <option>CSE</option>
+          <option>ISE</option>
+          <option>ECE</option>
+          <option>ME</option>
+          <option>CV</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="appliedCompany">Company</label>
+        <!-- The options are added by script.js (fillCompanyList function) -->
+        <select id="appliedCompany">
+          <option value="">-- Choose a company --</option>
+        </select>
+      </div>
+
+      <!-- One button for both Save and Update. script.js changes its text. -->
+      <button id="studentSaveButton" onclick="saveStudent()">Register Student</button>
+      <!-- Cancel is hidden until we start editing -->
+      <button id="studentCancelButton" class="grey" onclick="cancelStudentEdit()" style="display: none;">Cancel</button>
+
+      <div id="studentFormMessage"></div>
+    </div>
+
+    <!-- ============ CRUD: the student table (Read + Delete) ============ -->
+    <div class="card">
+      <h2>All Students (<span id="studentCount">0</span>) <span class="task-tag">CRUD: Read / Delete</span> <span class="task-tag">Task 3</span></h2>
+      <p class="hint"><b>Edit</b> = change a student. <b>Delete</b> = remove a student.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Registration No.</th>
+            <th>Branch</th>
+            <th>Company</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadStudents function) -->
+        <tbody id="studentRows"></tbody>
+      </table>
+
+      <div id="studentListMessage"></div>
+    </div>
+
+    <!-- ============ Task 4: Recruiter dashboard ============ -->
+    <div class="card">
+      <h2>Recruiter Dashboard <span class="task-tag">Task 4</span></h2>
+      <p class="hint">Choose a company to see its students. Then <b>Select</b> or <b>Reject</b> them.</p>
+
+      <div class="form-row">
+        <label for="dashboardCompany">Company</label>
+        <!-- onchange: run loadDashboard() every time a company is chosen -->
+        <select id="dashboardCompany" onchange="loadDashboard()">
+          <option value="">-- Choose a company --</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Registration No.</th>
+            <th>Branch</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadDashboard function) -->
+        <tbody id="dashboardRows"></tbody>
+      </table>
+
+      <div id="dashboardMessage"></div>
+    </div>
+
+    <!-- ============ Task 5: Placement report ============ -->
+    <div class="card">
+      <h2>Placement Report <span class="task-tag">Task 5</span></h2>
+
+      <!-- The numbers are filled in by script.js (loadReport function) -->
+      <div class="count-boxes">
+        <div class="count-box"><b id="companiesTotal">0</b>Companies</div>
+        <div class="count-box blue"><b id="registrationsTotal">0</b>Registrations</div>
+        <div class="count-box green"><b id="selectedTotal">0</b>Selected</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Salary (LPA)</th>
+            <th>Applied</th>
+            <th>Selected</th>
+          </tr>
+        </thead>
+        <!-- The rows are added by script.js (loadReport function) -->
+        <tbody id="reportRows"></tbody>
+      </table>
+
+      <div id="reportMessage"></div>
+    </div>
+
+  </div>
+
+  <!-- Our JavaScript. Kept at the END of body, so all the HTML above exists before the script runs. -->
+  <script src="script.js"></script>
+</body>
+</html>

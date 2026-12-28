@@ -42,7 +42,7 @@ Open the `GET` API in the browser to see its JSON: http://localhost:5004/api/pho
 
 ## 2. server.js – only the server
 
-`server.js` is **the same in all 6 programs**. Only the port changes (Program 4 → `5004`).
+`server.js` is **the same in all the programs**. Only the port changes (Program 4 → `5004`).
 
 ```js
 app.use(cors());              // allow a page from another address (e.g. Live Server) to call us

@@ -43,7 +43,7 @@ Open a `GET` API in the browser to see its JSON: http://localhost:5005/api/organ
 
 ## 2. server.js – only the server
 
-`server.js` is **the same in all 6 programs**. Only the port changes (Program 5 → `5005`).
+`server.js` is **the same in all the programs**. Only the port changes (Program 5 → `5005`).
 
 ```js
 app.use(cors());              // allow a page from another address (e.g. Live Server) to call us
