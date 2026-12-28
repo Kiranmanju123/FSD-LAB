@@ -19,7 +19,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **employees**.
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-3-employee-performance-evaluation/
+pgm-03-employee-performance-evaluation/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Employee schema/model
@@ -82,7 +82,7 @@ The collection starts **empty**. Students add employees from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-3-employee-performance-evaluation` folder.
+MongoDB must be running. Open a terminal in the `pgm-03-employee-performance-evaluation` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

@@ -20,7 +20,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **accounts**. 
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-6-digital-bank-account-counter/
+pgm-06-digital-bank-account-counter/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Account schema/model
@@ -83,7 +83,7 @@ The collection starts **empty**. Students open accounts from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-6-digital-bank-account-counter` folder.
+MongoDB must be running. Open a terminal in the `pgm-06-digital-bank-account-counter` folder.
 
 **Step 1 – go into the backend folder**
 

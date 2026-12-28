@@ -19,7 +19,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **books**. The
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-9-smart-library-management-portal/
+pgm-09-smart-library-management-portal/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Book schema/model
@@ -79,7 +79,7 @@ The collection starts **empty**. Students add books from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-9-smart-library-management-portal` folder.
+MongoDB must be running. Open a terminal in the `pgm-09-smart-library-management-portal` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

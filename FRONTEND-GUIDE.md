@@ -1,6 +1,6 @@
 # Frontend Guide – How the Page Talks to the API
 
-**Reference program:** Program 6 – Digital Bank Account Counter (`pgm-6-digital-bank-account-counter`)
+**Reference program:** Program 6 – Digital Bank Account Counter (`pgm-06-digital-bank-account-counter`)
 
 All 6 programs use **the same frontend pattern**. If you understand this one, you can read the other five.
 
@@ -639,7 +639,7 @@ object** (`product`, `admission`, `employee`, `photo`, `issue`, `account`), then
 
 ## 11. Show it live in class
 
-1. Run Program 6: `cd pgm-6-digital-bank-account-counter/backend` → `npm start` → open http://localhost:5006
+1. Run Program 6: `cd pgm-06-digital-bank-account-counter/backend` → `npm start` → open http://localhost:5006
 2. Press **F12 → Network**. Every click shows the request (GET / POST / PUT / DELETE) and its JSON reply.
 3. **Empty form → Save** → red *"Path `accountNumber` is required"* → the schema rule, sent by the API, shown by `showMessage()`.
 4. **Stop the server (Ctrl + C) → click any button** → red *"Cannot connect to the server"* → that is the `catch` block.

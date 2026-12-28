@@ -24,7 +24,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **issues**. Th
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-5-hospital-issue-tracking-dashboard/
+pgm-05-hospital-issue-tracking-dashboard/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Issue schema/model
@@ -87,7 +87,7 @@ The collection starts **empty**. Students add issues from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-5-hospital-issue-tracking-dashboard` folder.
+MongoDB must be running. Open a terminal in the `pgm-05-hospital-issue-tracking-dashboard` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

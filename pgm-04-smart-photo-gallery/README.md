@@ -21,7 +21,7 @@ Tasks 1, 3 and 4 happen only in the browser (`frontend/script.js`), so they need
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-4-smart-photo-gallery/
+pgm-04-smart-photo-gallery/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Photo schema/model
@@ -83,7 +83,7 @@ The collection starts **empty**. Students add photos from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-4-smart-photo-gallery` folder.
+MongoDB must be running. Open a terminal in the `pgm-04-smart-photo-gallery` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

@@ -20,7 +20,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **admissions**
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-2-student-admission-portal/
+pgm-02-student-admission-portal/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Admission schema/model
@@ -81,7 +81,7 @@ The collection starts **empty**. Students add admissions from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-2-student-admission-portal` folder.
+MongoDB must be running. Open a terminal in the `pgm-02-student-admission-portal` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

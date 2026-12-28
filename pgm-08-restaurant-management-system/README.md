@@ -19,7 +19,7 @@ First we build simple **CRUD** (Create, Read, Update, Delete) for **dishes**. Th
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-8-restaurant-management-system/
+pgm-08-restaurant-management-system/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Dish schema/model
@@ -80,7 +80,7 @@ The collection starts **empty**. Students add dishes from the page.
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-8-restaurant-management-system` folder.
+MongoDB must be running. Open a terminal in the `pgm-08-restaurant-management-system` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

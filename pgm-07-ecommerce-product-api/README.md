@@ -20,7 +20,7 @@ Task 2 itself. The page is a simple way to use the APIs.
 ## 1. Folder structure (the same in all the programs)
 
 ```
-pgm-7-ecommerce-product-api/
+pgm-07-ecommerce-product-api/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + Product schema/model
@@ -79,7 +79,7 @@ The collection starts **empty**. Students add products from the page or from Pos
 
 ## 5. How to run
 
-MongoDB must be running. Open a terminal in the `pgm-7-ecommerce-product-api` folder.
+MongoDB must be running. Open a terminal in the `pgm-07-ecommerce-product-api` folder.
 
 **Step 1 – go into the backend folder**
 ```bash

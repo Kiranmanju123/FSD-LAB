@@ -5,15 +5,15 @@ every other program looks familiar: same folders, same backend pattern, same pag
 
 | # | Program | Folder | Database → collection | Open in browser |
 |---|---------|--------|-----------------------|-----------------|
-| 1 | Online Grocery Store Inventory Management | `pgm-1-online-grocery-store-inventory` | `grocery` → `products` | http://localhost:5001 |
-| 2 | Student Admission Portal | `pgm-2-student-admission-portal` | `admission` → `admissions` | http://localhost:5002 |
-| 3 | Employee Performance Evaluation System | `pgm-3-employee-performance-evaluation` | `company` → `employees` | http://localhost:5003 |
-| 4 | Smart Photo Gallery Website | `pgm-4-smart-photo-gallery` | `gallery` → `photos` | http://localhost:5004 |
-| 5 | Hospital Issue Tracking Dashboard | `pgm-5-hospital-issue-tracking-dashboard` | `hospital` → `issues` | http://localhost:5005 |
-| 6 | Digital Bank Account Counter | `pgm-6-digital-bank-account-counter` | `bank` → `accounts` | http://localhost:5006 |
-| 7 | E-Commerce Product API | `pgm-7-ecommerce-product-api` | `ecommerce` → `products` | http://localhost:5007 |
-| 8 | Restaurant Management System | `pgm-8-restaurant-management-system` | `restaurant` → `dishes` | http://localhost:5008 |
-| 9 | Smart Library Management Portal | `pgm-9-smart-library-management-portal` | `library` → `books` | http://localhost:5009 |
+| 1 | Online Grocery Store Inventory Management | `pgm-01-online-grocery-store-inventory` | `grocery` → `products` | http://localhost:5001 |
+| 2 | Student Admission Portal | `pgm-02-student-admission-portal` | `admission` → `admissions` | http://localhost:5002 |
+| 3 | Employee Performance Evaluation System | `pgm-03-employee-performance-evaluation` | `company` → `employees` | http://localhost:5003 |
+| 4 | Smart Photo Gallery Website | `pgm-04-smart-photo-gallery` | `gallery` → `photos` | http://localhost:5004 |
+| 5 | Hospital Issue Tracking Dashboard | `pgm-05-hospital-issue-tracking-dashboard` | `hospital` → `issues` | http://localhost:5005 |
+| 6 | Digital Bank Account Counter | `pgm-06-digital-bank-account-counter` | `bank` → `accounts` | http://localhost:5006 |
+| 7 | E-Commerce Product API | `pgm-07-ecommerce-product-api` | `ecommerce` → `products` | http://localhost:5007 |
+| 8 | Restaurant Management System | `pgm-08-restaurant-management-system` | `restaurant` → `dishes` | http://localhost:5008 |
+| 9 | Smart Library Management Portal | `pgm-09-smart-library-management-portal` | `library` → `books` | http://localhost:5009 |
 | 10 | Campus Placement Management System | `pgm-10-campus-placement-management-system` | `placement` → `companies`, `students` | http://localhost:5010 |
 | 11 | Weather Information Dashboard | `pgm-11-weather-information-dashboard` | `weather` → `cities` | http://localhost:5011 |
 | 12 | User Authentication System | `pgm-12-user-authentication-system` | `employeeportal` → `users` | http://localhost:5012 |
@@ -28,7 +28,7 @@ the same time.
 MongoDB must be running. Then, in a terminal (example for Program 1):
 
 ```bash
-cd pgm-1-online-grocery-store-inventory/backend
+cd pgm-01-online-grocery-store-inventory/backend
 npm install --registry=https://registry.npmjs.org/
 npm start
 ```
@@ -40,7 +40,7 @@ Open **http://localhost:5001**. To stop: `Ctrl + C`. (`npm install` is needed on
 
 **1. Folder structure**
 ```
-pgm-N-.../
+pgm-NN-.../
 ├── backend/
 │   ├── db/
 │   │   ├── schema.js      -> MongoDB connection + ONE schema/model
