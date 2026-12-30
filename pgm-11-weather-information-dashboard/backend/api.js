@@ -10,9 +10,8 @@
   Task
     GET    /api/weather/:city             -> current weather of any city
 
-  /api/weather/:city calls 2 free public APIs (no account and no key needed):
-    1. https://nominatim.openstreetmap.org  -> finds the city (latitude, longitude, country)
-    2. https://api.open-meteo.com           -> gives the current weather of that place
+  /api/weather/:city calls a free public API (no account and no key needed):
+    https://wttr.in/Mysuru?format=j1      -> the weather of Mysuru as JSON
 */
 
 const express = require("express");
@@ -58,51 +57,26 @@ router.delete("/api/cities/:id", async function (req, res) {
 
 router.get("/api/weather/:city", async function (req, res) {
   try {
-    const city = encodeURIComponent(req.params.city);
-    const placeUrl = `https://nominatim.openstreetmap.org/search?q=${city}&format=json&limit=1&addressdetails=1&accept-language=en&featureType=settlement`;
-    const placeResponse = await fetch(placeUrl, { headers: { "User-Agent": "fsd-lab-weather-program" } });
-    const places = await placeResponse.json();
+    const city = req.params.city;
+    const response = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
 
-    if (places.length === 0) {
-      res.status(404).json({ message: `City "${req.params.city}" not found` });
+    if (!response.ok) {
+      res.status(404).json({ message: `City "${city}" not found, or the weather service is busy` });
     } else {
-      const place = places[0];
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`;
-      const weatherResponse = await fetch(weatherUrl);
-      const weatherData = await weatherResponse.json();
-      const current = weatherData.current;
-
-      const code = current.weather_code;
-      let condition = "";
-      if (code === 0) {
-        condition = "Clear sky";
-      } else if (code <= 3) {
-        condition = "Cloudy";
-      } else if (code <= 48) {
-        condition = "Fog";
-      } else if (code <= 67) {
-        condition = "Rain";
-      } else if (code <= 77) {
-        condition = "Snow";
-      } else if (code <= 82) {
-        condition = "Rain showers";
-      } else if (code <= 86) {
-        condition = "Snow showers";
-      } else {
-        condition = "Thunderstorm";
-      }
+      const data = await response.json();
+      const current = data.current_condition[0];
 
       res.json({
-        city: place.name,
-        country: place.address.country,
-        temperature: current.temperature_2m,
-        humidity: current.relative_humidity_2m,
-        windSpeed: current.wind_speed_10m,
-        condition: condition
+        city: city,
+        country: data.nearest_area[0].country[0].value,
+        temperature: current.temp_C,
+        humidity: current.humidity,
+        windSpeed: current.windspeedKmph,
+        condition: current.weatherDesc[0].value
       });
     }
   } catch (error) {
-    res.status(500).json({ message: "Could not get the weather. Check the internet, wait a minute, and try again." });
+    res.status(500).json({ message: "Could not get the weather. Check the internet and try again." });
   }
 });
 

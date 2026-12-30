@@ -103,9 +103,8 @@ pgm-NN-.../
   (`StatusBadge`, `IssueRow`, `IssueItem`) – the same idea as a React component.
 - **Program 7, Task 5 "Test APIs using JSON data":** use **Postman**. The steps and the JSON data to copy are in
   the program's README, section 7. Without Postman, the last card on the page does the same thing.
-- **Program 11** needs the **internet** for the weather (the CRUD works without it). It uses two free public APIs,
-  with no account and no key. The free city search allows about **1 search per second**, so let the students click
-  one after the other, not all at the same moment.
+- **Program 11** needs the **internet** for the weather (the CRUD works without it). It uses one free public API,
+  **wttr.in**, with no account and no key. For some cities the state is needed too: `Hassan, Karnataka`.
 - **Program 12 "MERN Stack":** again plain HTML, CSS and JavaScript in place of React. The password hash and the
   login token are made with `crypto`, which is already inside Node.js, so there is **no new package** to install.
   The **first** user who registers becomes the **admin**.

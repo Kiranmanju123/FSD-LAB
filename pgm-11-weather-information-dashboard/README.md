@@ -52,17 +52,13 @@ pgm-11-weather-information-dashboard/
             <──JSON─────               <────────────  (1 document per city)
 ```
 
-**The new idea in this program:** our backend is not only a server. It also **calls other servers** on the internet:
+**The new idea in this program:** our backend is not only a server. It also **calls another server** on the internet:
 
 ```
- Browser         Our backend                      Free public APIs (internet)
- ─────────       ────────────────────────         ───────────────────────────────────────────
- "Mysuru"  ───>  GET /api/weather/Mysuru
-                   1. where is this city?  ─────>  nominatim.openstreetmap.org
-                      <──── latitude 12.3, longitude 76.6, India
-                   2. weather of this place? ───>  api.open-meteo.com
-                      <──── 24.5 °C, 70 %, ...
- boxes     <───  { city, country, temperature, humidity, windSpeed, condition }
+ Browser         Our backend                    Free public API (internet)
+ ─────────       ────────────────────────       ────────────────────────────────
+ "Mysuru"  ───>  GET /api/weather/Mysuru  ───>  https://wttr.in/Mysuru?format=j1
+ boxes     <───  { city, country, ... }   <───  24 °C, 70 %, 8 km/h, Cloudy
 ```
 
 ## 3. APIs
@@ -75,12 +71,12 @@ pgm-11-weather-information-dashboard/
 | | `DELETE` | `/api/cities/:id` | delete a city |
 | **Task** | `GET` | `/api/weather/:city` | current weather of any city |
 
-**The 2 public APIs we use** (both are free, with **no account and no key**):
+**The public API we use:** [wttr.in](https://wttr.in). It is free, with **no account and no key**.
 
-| Public API | What it gives us |
-|------------|------------------|
-| [Nominatim](https://nominatim.org) (OpenStreetMap) | the latitude, longitude and country of a city |
-| [Open-Meteo](https://open-meteo.com) | the current weather of a latitude and longitude |
+| Part of `https://wttr.in/Mysuru?format=j1` | Meaning |
+|--------------------------------------------|---------|
+| `Mysuru` | the city. The state can be added: `Hassan, Karnataka` |
+| `format=j1` | send the answer as **JSON**. Without it, we get a web page |
 
 ## 4. Database – one collection
 
@@ -143,12 +139,13 @@ Server is running. Open http://localhost:5011 in your browser
 
 **Then the task**
 
-6. Type `Bengaluru` → **Get Weather** → *Current weather in Bengaluru, India* and the 4 boxes.
+6. Type `Mysore` → **Get Weather** → *Current weather in Mysore, India* and the 4 boxes.
    (The numbers are different every day. That is correct: it is the real weather.)
-7. Type an old name, `Bangalore` or `Mysore` → it finds *Bengaluru* and *Mysuru*.
-8. Type `xyzabcq` → red *City "xyzabcq" not found*.
+7. Type a small city with its state, `Hassan, Karnataka` → *Current weather in Hassan, Karnataka, India*.
+8. Type `xyzabcq` → red *City "xyzabcq" not found, or the weather service is busy*.
 9. In the table, click **Weather** for *Goa* → the page scrolls down and shows the weather of Goa.
 10. **See the REST API:** open http://localhost:5011/api/weather/Goa → this is the JSON that our page uses.
+    Then open https://wttr.in/Goa?format=j1 → this is the big JSON that our backend gets. We take only what we need.
 
 See the data in MongoDB: `mongosh` → `use weather` → `db.cities.find()`
 
@@ -161,21 +158,20 @@ See the data in MongoDB: `mongosh` → `use weather` → `db.cities.find()`
 | Page shows *Cannot connect to the server* | backend is not started | `cd backend`, then `npm start` |
 | `Cannot find module 'express'` | packages not installed, or `npm start` run outside `backend` | `cd backend`, then `npm install --registry=https://registry.npmjs.org/` |
 | `npm error ... Could not read package.json` | the terminal is not in the `backend` folder | `cd backend` first |
-| *Could not get the weather. Check the internet ...* | no internet, or too many searches at the same moment | check the internet, wait a minute, try again |
+| *Could not get the weather. Check the internet ...* | no internet, or wttr.in is not working now | check the internet, wait a minute, try again |
 | `fetch is not defined` in the terminal | Node.js is older than version 18 | use Node.js 18 or newer |
-| The weather is from a different place | many places have the same name | type the state or country too: `Hassan, Karnataka` |
+| The weather is from a different place | many places have the same name | type the state too: `Hassan, Karnataka` or `Mangalore, Karnataka` |
 
-**For the teacher:** the free city search (Nominatim) allows about **1 search per second** from one internet
-connection. If the whole class clicks at the same moment, some students will see the error above. Let them click
-one after the other.
+**For the teacher:** wttr.in is a free service, so it can sometimes be slow. Try it once on the college network before
+the class. Without the state, `Hassan` and `Mangalore` give the weather of a different place.
 
 ## 8. Viva questions
 
 1. What is a REST API? What is JSON?
 2. What is the difference between **our** API and a **public** API?
-3. Why do we call two public APIs? What does each one give us?
-4. Why do we need the latitude and longitude?
+3. Which public API do we use? What do we send, and what do we get back?
+4. What does `format=j1` mean in the URL?
 5. Why is the weather not saved in MongoDB?
 6. What does `encodeURIComponent("New Delhi")` do?
 7. Which status code do we send when the city is not found?
-8. How does the code change a weather number (`weather_code`) into words like "Rain"?
+8. In this program `fetch` is used in two places. Where, and why?

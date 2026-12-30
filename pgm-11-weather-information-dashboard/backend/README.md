@@ -99,55 +99,44 @@ word after `/api/cities/`. Giving the tasks their own URLs keeps them apart.
 
 ## 5. The task API – current weather: `GET /api/weather/Mysuru`
 
-The weather API does not know city **names**. It only knows **latitude and longitude** (the place on the map).
-So we need 3 steps:
+The backend asks the free public API **wttr.in** for the weather, and sends the answer to our page.
 
-### Step 1 – Find the city
+### Step 1 – Call the public API
 ```js
-const placeResponse = await fetch(placeUrl, { headers: { "User-Agent": "fsd-lab-weather-program" } });
-const places = await placeResponse.json();
+const response = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
 ```
 We already know `fetch` from the frontend. In Node.js (version 18 or newer) the **backend** can use it too.
 
-The reply is an **array** of places. We asked for only one (`limit=1`):
-```json
-[ { "name": "Mysuru", "lat": "12.3051828", "lon": "76.6553609", "address": { "country": "India" } } ]
-```
-- Empty array → the city does not exist → **404** *City "..." not found*.
-- `User-Agent` tells the service who is asking. Nominatim wants every program to send its name.
+- `encodeURIComponent(city)` makes the text safe for a URL (for example the space in `New Delhi`).
+- `format=j1` means: send the answer as **JSON**. Without it, wttr.in sends a web page.
 
-### Step 2 – Get the weather of that place
+### Step 2 – Was the city found?
 ```js
-const weatherResponse = await fetch(weatherUrl);
-const weatherData = await weatherResponse.json();
-const current = weatherData.current;
+if (!response.ok) {
+  res.status(404).json({ message: `City "${city}" not found, or the weather service is busy` });
+}
 ```
-`weatherUrl` has the latitude and longitude from step 1, and the 4 values we want:
+`response.ok` is `false` when wttr.in does not know the city. It is the same check as in `script.js`.
 
-| In the URL | Meaning |
-|------------|---------|
-| `temperature_2m` | temperature (°C) |
-| `relative_humidity_2m` | humidity (%) |
-| `wind_speed_10m` | wind speed (km/h) |
-| `weather_code` | a number for the weather, see step 3 |
+### Step 3 – Take only what we need
+```js
+const data = await response.json();
+const current = data.current_condition[0];
+```
+wttr.in sends a very big JSON. The weather of **now** is in `current_condition`. It is an array with one item, so we
+write `[0]`:
 
-### Step 3 – Change the weather number into words
-The weather API sends a number, for example `61`. A simple `if / else if` changes it into words:
+| In the JSON of wttr.in | Meaning | Our name |
+|------------------------|---------|----------|
+| `current.temp_C` | temperature (°C) | `temperature` |
+| `current.humidity` | humidity (%) | `humidity` |
+| `current.windspeedKmph` | wind speed (km/h) | `windSpeed` |
+| `current.weatherDesc[0].value` | the weather in words | `condition` |
+| `data.nearest_area[0].country[0].value` | the country | `country` |
 
-| `weather_code` | Condition |
-|----------------|-----------|
-| 0 | Clear sky |
-| 1 – 3 | Cloudy |
-| 45, 48 | Fog |
-| 51 – 67 | Rain |
-| 71 – 77 | Snow |
-| 80 – 82 | Rain showers |
-| 85, 86 | Snow showers |
-| 95 – 99 | Thunderstorm |
-
-Then we send only what the page needs:
+Then we send only these to the page:
 ```json
-{ "city": "Mysuru", "country": "India", "temperature": 24.5, "humidity": 70, "windSpeed": 8.2, "condition": "Cloudy" }
+{ "city": "Mysuru", "country": "India", "temperature": "24", "humidity": "70", "windSpeed": "8", "condition": "Cloudy" }
 ```
 
 ---
@@ -158,5 +147,5 @@ Then we send only what the page needs:
 |------|---------|---------|
 | 200 | OK | list sent, weather sent, city updated or deleted |
 | 201 | Created | city saved |
-| 404 | Not found | this city does not exist |
+| 404 | Not found | wttr.in does not know this city |
 | 500 | Server error | no internet, empty box (`required`), MongoDB stopped, wrong id |

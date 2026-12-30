@@ -264,7 +264,7 @@ async function getWeather() {
     }
 
     // data is an object like
-    // { city: "Mysuru", country: "India", temperature: 24.5, humidity: 70, windSpeed: 8.2, condition: "Cloudy" }
+    // { city: "Mysuru", country: "India", temperature: "24", humidity: "70", windSpeed: "8", condition: "Cloudy" }
     document.getElementById("temperature").textContent = `${data.temperature} °C`;
     document.getElementById("condition").textContent = data.condition;
     document.getElementById("humidity").textContent = `${data.humidity} %`;
